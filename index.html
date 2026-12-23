@@ -798,6 +798,21 @@
       return `Read ${MONTH_ABBREV[monthIdx]} ${year}`;
     }
 
+    /* Decimal score from matchups (compare.html). It sets rank order and breaks
+       ties. If the rating was edited by hand afterwards, the edit wins. */
+    function exactScore(b) {
+      return typeof b.score === 'number' && Math.round(b.score) === b.rating ? b.score : b.rating;
+    }
+
+    /* The library as last saved in this tab. Cloudflare KV can serve the old
+       copy for about a minute after a save, so admin pages prefer this one. */
+    function recentSave() {
+      try {
+        const s = JSON.parse(sessionStorage.getItem('pt_library'));
+        return s && Date.now() - s.t < 120000 ? s.books : null;
+      } catch (e) { return null; }
+    }
+
     function parseIntOrNull(val) {
       if (val === null || val === undefined || String(val).trim() === '') return null;
       const n = parseInt(val, 10);
@@ -807,9 +822,14 @@
     /* ── Data Operations ──────────────────────────────── */
     async function loadBooks() {
       try {
-        const res = await fetch('/api/books');
-        const data = await res.json();
-        books = data.books || [];
+        const saved = isAdmin ? recentSave() : null;
+        if (saved) {
+          books = saved;
+        } else {
+          const res = await fetch('/api/books');
+          const data = await res.json();
+          books = data.books || [];
+        }
       } catch (e) {
         books = [];
       }
@@ -818,6 +838,7 @@
     }
 
     async function saveBooks() {
+      let ok = false;
       try {
         const res = await fetch('/api/books', {
           method: 'POST',
@@ -831,10 +852,15 @@
           sessionStorage.removeItem('pt_admin_key');
           alert('Admin key rejected. Reload the page and enter the correct key.');
         }
+        ok = res.ok;
+        if (ok) {
+          try { sessionStorage.setItem('pt_library', JSON.stringify({ t: Date.now(), books })); } catch (e) { /* storage full or off */ }
+        }
       } catch (e) {
         console.error('Save failed:', e);
       }
       render();
+      return ok;
     }
 
     async function fetchISBN() {
@@ -944,13 +970,19 @@
         isbn: form.isbn || ''
       };
 
+      let newRatedId = null;
       if (editingBook) {
         books = books.map(b => b.id === editingBook.id ? { ...b, ...bookData } : b);
       } else {
-        books.push({ ...bookData, id: Date.now() });
+        const id = Date.now();
+        books.push({ ...bookData, id });
+        if (bookData.rating !== null) newRatedId = id;
       }
 
-      saveBooks();
+      // A new rated book goes straight to its placement matchups
+      saveBooks().then(ok => {
+        if (ok && newRatedId) window.location.href = `/compare?book=${newRatedId}`;
+      });
       currentView = 'list';
       resetForm();
     }
@@ -1012,7 +1044,7 @@
         if (a.rating === null && b.rating === null) return (a.title || '').localeCompare(b.title || '');
         if (a.rating === null) return 1;
         if (b.rating === null) return -1;
-        return b.rating - a.rating;
+        return exactScore(b) - exactScore(a);
       });
     }
 
@@ -1185,6 +1217,7 @@
         <div class="container">
           ${isAdmin ? `<div class="top-bar">
             <button class="btn btn-secondary btn-small" onclick="exportData()">${EMOJI.floppy} Backup Data</button>
+            <a class="btn btn-secondary btn-small" style="text-decoration:none;line-height:normal" href="/compare">Matchups</a>
             <button class="btn" onclick="openAdd()">+ Add Book</button>
           </div>` : ''}
           <div class="stats">
@@ -1241,6 +1274,7 @@
               ${reviewHtml}
               ${isAdmin ? `<div class="book-actions">
                 <button class="btn btn-secondary btn-small" onclick="openEdit(${book.id})">Edit</button>
+                ${book.rating !== null ? `<a class="btn btn-secondary btn-small" style="text-decoration:none;line-height:normal" href="/compare?book=${book.id}">Match up</a>` : ''}
                 <button class="btn btn-danger btn-small" onclick="deleteBook(${book.id})">Delete</button>
               </div>` : ''}
             </div>

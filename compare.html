@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Matchups | Pages Turned</title>
+  <link rel="icon" type="image/png" href="/favicon-32.png">
+  <meta name="theme-color" content="#2D3E50">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #2D3E50; --paper: #faf9f7; --line: #e8e6e3;
+      --text-soft: #666; --green: #33694A; --brick: #97312B;
+      --shadow-card: 0 2px 8px rgba(45, 62, 80, 0.07);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.5; }
+    button, a { touch-action: manipulation; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 16px 16px 40px; }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; }
+    .bar a { color: var(--ink); }
+    .tabs { display: flex; gap: 8px; }
+    .btn { font: 500 14px 'Inter', sans-serif; min-height: 40px; padding: 8px 16px; border-radius: 6px; border: 1px solid #cfccc7; background: #fff; color: var(--ink); cursor: pointer; }
+    .btn:hover { border-color: var(--ink); }
+    .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .btn:disabled { opacity: .45; cursor: default; }
+    h1 { font: 400 1.6rem/1.3 'Libre Baskerville', serif; text-align: center; margin: 24px 0 4px; }
+    .sub { text-align: center; color: var(--text-soft); font-size: 14px; margin-bottom: 18px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .side { background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-card); padding: 16px; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+    .cover { height: 200px; max-width: 100%; object-fit: contain; border-radius: 4px; }
+    .nocover { height: 200px; width: 132px; border-radius: 4px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; padding: 10px; font: 400 13px/1.4 'Libre Baskerville', serif; }
+    .title { font: 700 1rem/1.35 'Libre Baskerville', serif; margin-top: 12px; overflow-wrap: anywhere; }
+    .meta { font-size: 13px; color: var(--text-soft); margin: 4px 0 14px; }
+    .answers { margin-top: auto; width: 100%; display: grid; gap: 8px; }
+    .answers .btn { width: 100%; min-height: 46px; }
+    .forget { border: 0; background: none; color: var(--text-soft); font: 400 13px 'Inter', sans-serif; text-decoration: underline; cursor: pointer; padding: 10px 4px 0; }
+    .under { display: flex; justify-content: center; gap: 8px; margin: 16px 0 24px; }
+    .track { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+    .fill { height: 100%; background: var(--green); }
+    .count { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text-soft); margin-top: 6px; }
+    .note { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 16px 0; font-size: 15px; }
+    .note.bad { border-color: var(--brick); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+    .result { text-align: center; padding: 28px 16px; }
+    .big { font: 700 3.4rem/1.1 'Libre Baskerville', serif; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    th { font-weight: 600; font-size: 12px; color: var(--text-soft); }
+    th:nth-child(2), td:nth-child(2) { text-align: left; white-space: normal; width: 100%; }
+    td:first-child, th:first-child { text-align: center; }
+    input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ink); }
+    .up { color: var(--green); } .down { color: var(--brick); }
+    @media (max-width: 560px) {
+      .pair { gap: 10px; } .side { padding: 10px; }
+      .cover, .nocover { height: 130px; } .nocover { width: 88px; font-size: 11px; }
+      .title { font-size: .85rem; } h1 { font-size: 1.3rem; margin-top: 16px; }
+      .answers .btn { padding: 8px 4px; font-size: 13px; }
+      .opt { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"><p class="sub">Loading</p></main>
+  <script src="/rating-engine.js"></script>
+  <script>
+    const E = window.RatingEngine;
+    const GOAL = 500, PLACE_PICKS = 5;
+    const params = new URLSearchParams(location.search);
+    const placeId = Number(params.get('book')) || null;
+    const app = document.getElementById('app');
+
+    let key = sessionStorage.getItem('pt_admin_key') || '';
+    let books = [], picks = [], view = placeId ? 'place' : 'match';
+    let pair = null, fitted = null, unsynced = 0, syncTimer = null, syncError = false;
+    let placeTarget = PLACE_PICKS, placeStart = 0, sortBy = 'move', off = new Set(), message = '', busy = false;
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const short = t => { const s = String(t).split(': ')[0]; return s.length > 60 ? s.slice(0, 58) + '\u2026' : s; };
+    const byId = id => books.find(b => b.id === id);
+    const live = () => picks.filter(p => !p.del);
+    const aside = () => new Set(live().filter(p => p.x).map(p => p.x));
+    const judged = () => live().filter(p => p.r);
+    const rated = () => { const out = aside(); return books.filter(b => typeof b.rating === 'number' && !out.has(b.id)); };
+    const items = () => rated().map(b => ({ id: b.id, prior: E.gut(b) }));
+    const auth = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${key}` });
+
+    /* ── Loading and saving ───────────────────────────── */
+    async function library() {
+      try {
+        const s = JSON.parse(sessionStorage.getItem('pt_library'));
+        if (s && Date.now() - s.t < 120000) return s.books;
+      } catch (e) { /* fall through to the server */ }
+      const res = await fetch('/api/books', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Could not load the library.');
+      return (await res.json()).books || [];
+    }
+
+    async function saveLibrary(change) {
+      const fresh = await library();
+      if (!fresh.length || fresh.length < books.length) throw new Error('The library changed since this page loaded. Reload and try again.');
+      const backup = await fetch('/api/picks', { method: 'POST', headers: auth(), body: '{"backup":true}' });
+      if (!backup.ok) throw new Error('Could not back up the library, so nothing was changed.');
+      const next = fresh.map(b => change({ ...b }));
+      const res = await fetch('/api/books', { method: 'POST', headers: auth(), body: JSON.stringify({ books: next }) });
+      if (!res.ok) throw new Error('The save did not go through. Nothing was changed.');
+      books = next;
+      try { sessionStorage.setItem('pt_library', JSON.stringify({ t: Date.now(), books })); } catch (e) { /* storage off */ }
+    }
+
+    function keepLocal() { try { localStorage.setItem('pt_picks', JSON.stringify(picks)); } catch (e) { /* storage off */ } }
+    function localPicks() { try { return JSON.parse(localStorage.getItem('pt_picks')) || []; } catch (e) { return []; } }
+
+    async function sync() {
+      clearTimeout(syncTimer); syncTimer = null;
+      if (!unsynced) return;
+      const sending = unsynced;
+      try {
+        const res = await fetch('/api/picks', { method: 'POST', headers: auth(), body: JSON.stringify({ picks }) });
+        if (!res.ok) throw new Error();
+        unsynced -= sending; syncError = false;
+      } catch (e) { syncError = true; syncTimer = setTimeout(sync, 20000); }
+      const el = document.getElementById('sync'); if (el) el.textContent = syncText();
+    }
+    function changed() {
+      unsynced++; keepLocal();
+      if (unsynced >= 5) sync(); else { clearTimeout(syncTimer); syncTimer = setTimeout(sync, 6000); }
+    }
+    const syncText = () => syncError ? 'Saved on this device, retrying the site' : unsynced ? 'Saving' : 'Saved';
+    document.addEventListener('visibilitychange', () => { if (document.hidden) sync(); });
+
+    /* ── Picks ────────────────────────────────────────── */
+    const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    function add(entry) { picks.push({ i: newId(), ...entry, t: Date.now() }); changed(); next(); }
+    function answer(r) { if (pair) add({ a: pair[0], b: pair[1], r }); }
+    function forget(id) { add({ x: id }); }
+    function undo() {
+      const last = live().at(-1); if (!last) return;
+      last.del = 1; changed(); next(last.a ? [last.a, last.b] : null);
+    }
+    function bringBack() { picks.forEach(p => { if (p.x) p.del = 1; }); changed(); next(); }
+
+    function placement() {
+      const b = byId(placeId), mine = judged().filter(p => p.a === placeId || p.b === placeId);
+      const all = live().filter(p => p.a === placeId || p.b === placeId);
+      const others = rated().filter(o => o.id !== placeId).map(o => ({ id: o.id, score: E.exact(o) }));
+      return { b, done: mine.length - placeStart, others, ...E.place(placeId, E.gut(b), others, all) };
+    }
+
+    function next(again) {
+      message = '';
+      if (view === 'place') {
+        const p = placement();
+        pair = again || (p.done >= placeTarget || !p.opponent ? null : Math.random() < .5 ? [placeId, p.opponent] : [p.opponent, placeId]);
+      } else {
+        const it = items(); fitted = it.length > 1 ? E.fit(it, picks) : null;
+        pair = again || (fitted ? E.nextPair(it, picks, fitted) : null);
+      }
+      render();
+    }
+
+    /* ── Rendering ────────────────────────────────────── */
+    function bar() {
+      const tab = (v, label) => `<button class="btn ${view === v ? 'on' : ''}" onclick="go('${v}')">${label}</button>`;
+      return `<div class="bar"><a href="/?admin">\u2190 Site</a><div class="tabs">${tab('match', 'Matchups')}${tab('review', 'Scores')}</div></div>
+        ${message ? `<div class="note" role="status">${message}</div>` : ''}`;
+    }
+    function side(id, clear, slight) {
+      const b = byId(id), t = esc(b.title);
+      const blank = `<div class="nocover" ${b.cover ? 'style="display:none"' : ''}>${esc(short(b.title))}</div>`;
+      return `<section class="side" aria-label="${t}">
+        ${b.cover ? `<img class="cover" src="${esc(b.cover)}" alt="" onload="if(this.naturalWidth<5)this.onerror()" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}${blank}
+        <div class="title">${esc(short(b.title))}</div>
+        <div class="meta">${esc(b.author)}${b.dateRead ? `<br>Read ${esc(b.dateRead.slice(0, 4))}` : ''}</div>
+        <div class="answers">
+          <button class="btn primary" onclick="answer(${clear})">Clearly this one</button>
+          <button class="btn" onclick="answer(${slight})">Slightly this one</button>
+        </div>
+        ${id === placeId && view === 'place' ? '' : `<button class="forget" onclick="forget(${id})">Don\u2019t remember it</button>`}
+      </section>`;
+    }
+    function matchup(progress) {
+      return `<h1>Which would you keep?</h1><p class="sub">The other one is erased. You never read it.</p>
+        <div class="pair">${side(pair[0], 2, 1)}${side(pair[1], -2, -1)}</div>
+        <div class="under"><button class="btn" onclick="answer(0)">Can\u2019t say</button><button class="btn" onclick="undo()" ${live().length ? '' : 'disabled'}>Undo</button></div>${progress}`;
+    }
+    function progress(n, of, left) {
+      return `<div class="track" role="progressbar" aria-valuenow="${n}" aria-valuemax="${of}" aria-label="Picks made"><div class="fill" style="width:${Math.min(100, n / of * 100)}%"></div></div>
+        <div class="count"><span>${left}</span><span id="sync">${syncText()}</span></div>`;
+    }
+
+    function render() {
+      if (view === 'match') {
+        const n = judged().length, out = aside().size;
+        app.innerHTML = bar() + (n === GOAL ? `<div class="note">That\u2019s ${GOAL} picks. <button class="btn primary" onclick="go('review')">See your scores</button></div>` : '')
+          + (pair ? matchup(progress(n, GOAL, `${n} of ${GOAL} picks`)) : '<div class="note">No matchups left to show.</div>')
+          + (out ? `<div class="row"><span class="count">${out} ${out === 1 ? 'book' : 'books'} set aside</span><button class="btn" onclick="bringBack()">Bring back</button></div>` : '');
+      } else if (view === 'place') {
+        const p = placement();
+        app.innerHTML = bar() + (pair
+          ? matchup(progress(p.done, placeTarget, `Placing ${esc(short(p.b.title))}: pick ${Math.min(p.done + 1, placeTarget)} of ${placeTarget}`))
+          : placed(p));
+      } else app.innerHTML = bar() + review();
+    }
+
+    function placed(p) {
+      const s = E.tidy(p.score), ranked = p.others.sort((a, b) => b.score - a.score);
+      const above = ranked.filter(o => o.score >= s), r = above.length + 1;
+      const up = above.at(-1), down = ranked[above.length];
+      return `<div class="note result"><div class="title">${esc(p.b.title)}</div><div class="big">${Math.round(s)}</div>
+        <p class="meta">Exact score ${s.toFixed(1)}. Your rating was ${p.b.rating}.</p>
+        <p>Ranks #${r} of ${ranked.length + 1}${up ? `, just below ${esc(short(byId(up.id).title))}` : ''}${down ? `${up ? ' and' : ','} just above ${esc(short(byId(down.id).title))}` : ''}.</p>
+        <div class="row" style="justify-content:center"><button class="btn primary" onclick="savePlaced(${s})" ${busy ? 'disabled' : ''}>Save ${Math.round(s)}</button>
+        ${p.opponent ? '<button class="btn" onclick="placeTarget+=3;next()">3 more matchups</button>' : ''}<button class="btn" onclick="undo()">Undo last</button><a href="/?admin" style="color:inherit;font-size:14px">Leave it at ${p.b.rating}</a></div></div>`;
+    }
+    async function savePlaced(s) {
+      await act(() => saveLibrary(b => {
+        if (b.id === placeId) { b.gut = E.gut(b); b.score = s; b.rating = Math.round(s); }
+        return b;
+      }), () => { location.href = '/?admin'; });
+    }
+
+    function proposals() {
+      const it = items(); if (it.length < 2) return [];
+      const f = E.fit(it, picks), now = E.publish(it, f), n = new Map();
+      judged().forEach(p => { n.set(p.a, (n.get(p.a) || 0) + 1); n.set(p.b, (n.get(p.b) || 0) + 1); });
+      const all = books.filter(b => typeof b.rating === 'number');
+      const rank = score => new Map([...all].sort((a, b) => score(b) - score(a)).map((b, i) => [b.id, i + 1]));
+      const was = rank(E.exact), will = rank(b => now.has(b.id) ? now.get(b.id) : E.exact(b));
+      return it.map(({ id }) => { const b = byId(id); return { id, title: short(b.title), old: b.rating, score: now.get(id), neu: Math.round(now.get(id)), was: was.get(id), will: will.get(id), n: n.get(id) || 0 }; });
+    }
+    function review() {
+      const n = judged().length, rows = proposals();
+      if (!n) return '<div class="note">No picks yet. Make some matchups and proposed scores will show up here.</div>';
+      const moved = rows.filter(r => r.neu !== r.old).length, changes = rows.filter(r => !off.has(r.id)).length;
+      rows.sort(sortBy === 'rank' ? (a, b) => a.will - b.will : (a, b) => Math.abs(b.neu - b.old) - Math.abs(a.neu - a.old) || a.will - b.will);
+      const sorter = (v, label) => `<button class="btn ${sortBy === v ? 'on' : ''}" onclick="sortBy='${v}';render()">${label}</button>`;
+      return `<h1>Proposed scores</h1><p class="sub">From ${n} picks. ${moved} of ${rows.length} ratings would change. Your average and spread stay the same.</p>
+        ${n < 300 ? '<div class="note">It\u2019s early. Scores keep moving noticeably until about 300 picks.</div>' : ''}
+        <div class="row" style="margin-bottom:12px"><button class="btn primary" onclick="apply()" ${busy || !changes ? 'disabled' : ''}>Publish ${changes} scores</button>${sorter('move', 'Biggest changes')}${sorter('rank', 'New rank')}</div>
+        <table><thead><tr><th>Use</th><th>Book</th><th>Now</th><th>New</th><th class="opt">Exact</th><th>Rank</th><th class="opt">Picks</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td><input type="checkbox" aria-label="Use new score for ${esc(r.title)}" ${off.has(r.id) ? '' : 'checked'} onchange="toggle(${r.id})"></td><td>${esc(r.title)}</td><td>${r.old}</td><td class="${r.neu > r.old ? 'up' : r.neu < r.old ? 'down' : ''}"><strong>${r.neu}</strong></td><td class="opt">${r.score.toFixed(1)}</td><td>${r.was === r.will ? r.will : `${r.was}\u2192${r.will}`}</td><td class="opt">${r.n}</td></tr>`).join('')}
+        </tbody></table>
+        ${books.some(b => typeof b.score === 'number') ? `<div class="row"><button class="btn" onclick="restore()" ${busy ? 'disabled' : ''}>Go back to original ratings</button></div>` : ''}`;
+    }
+    function toggle(id) { off.has(id) ? off.delete(id) : off.add(id); const y = scrollY; render(); scrollTo(0, y); }
+
+    async function act(work, done) {
+      if (busy) return; busy = true; message = ''; render();
+      try { await sync(); await work(); busy = false; done(); }
+      catch (e) { busy = false; message = esc(e.message); render(); scrollTo(0, 0); }
+    }
+    function apply() {
+      const rows = new Map(proposals().filter(r => !off.has(r.id)).map(r => [r.id, r]));
+      if (!confirm(`Publish ${rows.size} scores to pagesturned.com? A backup is saved first.`)) return;
+      act(() => saveLibrary(b => {
+        const r = rows.get(b.id);
+        if (r && b.rating === r.old) { b.gut = E.gut(b); b.score = r.score; b.rating = r.neu; }
+        return b;
+      }), () => { message = 'Published. Your original ratings are kept, so you can go back at any time.'; render(); scrollTo(0, 0); });
+    }
+    function restore() {
+      if (!confirm('Put every book back to its rating from before matchups? Your picks are kept.')) return;
+      act(() => saveLibrary(b => {
+        if (typeof b.score === 'number') { b.rating = E.gut(b); delete b.score; delete b.gut; }
+        return b;
+      }), () => { message = 'Original ratings are back.'; render(); scrollTo(0, 0); });
+    }
+
+    function go(v) { view = v; if (v === 'review') { message = ''; render(); } else next(); scrollTo(0, 0); }
+
+    /* 1 clearly left, 2 slightly left, 3 slightly right, 4 clearly right */
+    document.addEventListener('keydown', e => {
+      if (view === 'review' || !pair || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const r = { 1: 2, 2: 1, 3: -1, 4: -2, 0: 0 }[e.key];
+      if (r !== undefined) answer(r); else if (e.key === 'u') undo();
+    });
+
+    (async function boot() {
+      const stop = text => { app.innerHTML = `<div class="note bad">${text}</div>`; };
+      if (!key) { key = prompt('Enter admin key:') || ''; if (!key) return stop('This page needs the admin key. Reload to enter it.'); }
+      try {
+        const res = await fetch('/api/picks', { headers: auth() });
+        if (res.status === 401) { sessionStorage.removeItem('pt_admin_key'); return stop('That admin key was not accepted. Reload to try again.'); }
+        if (!res.ok) throw new Error('Could not load your picks.');
+        sessionStorage.setItem('pt_admin_key', key);
+        const remote = (await res.json()).picks, local = localPicks();
+        picks = E.mergePicks(remote, local); keepLocal();
+        books = await library();
+        const state = l => new Map(l.map(p => [p.i, !!p.del])), have = state(remote);
+        if (picks.some(p => have.get(p.i) !== !!p.del)) { unsynced = 1; sync(); }
+        if (placeId) {
+          const b = byId(placeId);
+          if (!b || typeof b.rating !== 'number') return stop('That book needs a rating first. <a href="/?admin">Back to the site</a>');
+          placeStart = b.score === undefined ? 0 : judged().filter(p => p.a === placeId || p.b === placeId).length;
+        }
+        next();
+      } catch (e) { stop(esc(e.message) + ' Reload to try again.'); }
+    })();
+  </script>
+</body>
+</html>
