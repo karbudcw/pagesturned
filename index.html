@@ -30,7 +30,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;700&family=Oswald:wght@500&family=Playfair+Display:wght@700&family=Libre+Baskerville:wght@700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f5efe3;--ink:#1d1b2e;--soft:#5b5661;--pill:#e6dcc9}
-*{box-sizing:border-box;margin:0;min-width:0}
+*{box-sizing:border-box;margin:0;min-width:0}html{overflow-anchor:none}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
@@ -45,7 +45,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .stage{display:grid;grid-template-columns:230px minmax(0,1fr) auto;gap:20px 52px;align-items:center;min-height:430px;padding-top:30px;padding-bottom:22px}
 .book{display:block;perspective:1100px;width:216px}
 .book div{position:relative;transform:rotateY(-16deg);transform-style:preserve-3d;border-radius:2px 5px 5px 2px;box-shadow:3px 2px 0 #f4efe4,6px 4px 0 #d9d2c3,9px 6px 0 #f4efe4,26px 24px 34px rgba(0,0,0,.38)}
-.book img{display:block;width:100%;max-height:330px;object-fit:cover;border-radius:2px 5px 5px 2px}
+.book img{aspect-ratio:auto 2/3;display:block;width:100%;max-height:330px;object-fit:cover;border-radius:2px 5px 5px 2px}
 .book div::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.22) 3%,rgba(0,0,0,.12) 6%,transparent 10%)}
 h1{font:400 clamp(30px,4vw,46px)/1.06 Caprasimo,serif;text-wrap:balance}
 .by{margin:8px 0 16px;font-weight:500}.rev{max-width:620px;text-wrap:pretty}
@@ -79,8 +79,12 @@ h2{font:400 32px/1.1 Caprasimo,serif}
 .ctl input{width:210px}.ctl input::placeholder{color:var(--soft)}
 .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:34px 24px;align-items:start}
 .t{display:block;width:100%;text-align:left}
-.t .c{display:block;position:relative;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:var(--pill);box-shadow:0 0 0 1px rgba(128,128,128,.35),0 8px 16px rgba(0,0,0,.22);transition:transform .2s}
-.t:hover .c{transform:translateY(-5px)}.t[aria-pressed=true] .c{outline:3px solid var(--ink);outline-offset:4px}
+.t .c{display:block;position:relative;aspect-ratio:2/3;perspective:900px;transition:transform .2s}.t .f{display:block;position:absolute;inset:0;transition:transform .45s cubic-bezier(.3,.1,.2,1)}
+.t .fr,.t .bk{position:absolute;inset:0;border-radius:4px;overflow:hidden;background:var(--pill);box-shadow:0 0 0 1px rgba(128,128,128,.35),0 8px 16px rgba(0,0,0,.22)}.t .fr{display:block}
+/* 3D exists only on the one tile being turned, which keeps phones smooth */
+.turn .f{transform-style:preserve-3d}.turn .fr,.turn .bk{-webkit-backface-visibility:hidden;backface-visibility:hidden}.turn .bk{transform:rotateY(180deg)}.flip .f{transform:rotateY(180deg)}.turn{position:relative;z-index:2}.t.flip[aria-pressed=true] .c{outline:none}.t .bk{box-shadow:0 0 0 1px rgba(0,0,0,.18),0 10px 26px rgba(0,0,0,.34)}
+.t .bk{display:flex;align-items:center;padding:14px;color:#15141a;font:400 19px/1.32 Newsreader,Georgia,serif}.bk span{display:block;width:100%;overflow-wrap:break-word}
+.t:hover .c{transform:translateY(-5px)}.t[aria-pressed=true] .c{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}
 .t u{position:absolute;inset:0;padding:14px;text-decoration:none;font:400 17px/1.2 Caprasimo,serif}.t img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
 .sc{display:flex;align-items:center;justify-content:space-between;margin-top:12px;min-height:46px;font-variant-numeric:tabular-nums}
 .sc em{font:700 27px/1 Figtree,sans-serif}.sc q{quotes:none;font-size:16px;font-weight:700;color:var(--soft)}
@@ -244,31 +248,56 @@ function amazon(b){
   if(i.length===13&&i.startsWith('978')){const c=i.slice(3,12),k=(11-[...c].reduce((s,d,n)=>s+d*(10-n),0)%11)%11;i=c+(k===10?'X':k)}
   return i.length===10?`https://www.amazon.com/dp/${i}?tag=pagesturned-20`:`https://www.amazon.com/s?k=${encodeURIComponent((b.name||b.title)+' '+(b.author||''))}&tag=pagesturned-20`;
 }
-async function pick(b,scroll){
-  sel=b;const home=sets.findIndex(x=>x.includes(b));if(home>=0&&home!==at)drawSet(home);
+/* Change something higher up the page without moving what the reader is looking at */
+function steady(el,change){
+  if(!el)return change();
+  const y=el.getBoundingClientRect().top;change();const d=el.getBoundingClientRect().top-y;if(d)scrollBy({top:d,behavior:'instant'});
+}
+/* Turn a cover over to its review, one at a time */
+function unflip(t){t.classList.remove('flip');setTimeout(()=>{if(!t.classList.contains('flip')){t.classList.remove('turn');t.querySelector('.bk')?.remove()}},480)}
+function flip(t,b){
+  const open=t.classList.contains('flip');document.querySelectorAll('.t.flip').forEach(unflip);if(open)return;
+  t.querySelector('.bk')?.remove();
+  const k=document.createElement('span'),x=document.createElement('span');k.className='bk';k.setAttribute('aria-hidden','true');x.textContent=b.review||'No review for this one.';k.append(x);t.querySelector('.f').append(k);
+  k.style.background=(cache[b.cover]||[])[2]||'#e9dfcd';colors(b).then(c=>k.style.background=c[2]);
+  /* Phone covers are narrow, so the card opens wider there: over its neighbors, never past the edge */
+  const w=t.offsetWidth,small=w<140;
+  if(small){
+    const wall=$('wall').clientWidth,wide=Math.min(212,wall),x0=t.getBoundingClientRect().left-$('wall').getBoundingClientRect().left;
+    const dx=Math.max(-x0,Math.min((w-wide)/2,wall-x0-wide));   // where the open card starts, relative to its cover
+    k.style.cssText+=`;width:${wide}px;right:auto;left:${w-dx-wide}px;padding:11px 14px`;   // mirrored, because the card is turned over
+  }
+  /* Largest type that fits the cover */
+  const room=k.clientHeight-2*parseFloat(getComputedStyle(k).paddingTop);
+  for(let z=small?17:20;z>=11;z-=.5){k.style.fontSize=z+'px';if(x.offsetHeight<=room&&x.scrollWidth<=x.clientWidth)break}
+  t.classList.add('turn');t.offsetWidth;t.classList.add('flip');
+  pick(b,t);
+}
+async function pick(b,tile){
+  if(!tile)document.querySelectorAll('.t.flip').forEach(unflip);
+  sel=b;const home=sets.findIndex(x=>x.includes(b));if(home>=0&&home!==at)steady(tile,()=>drawSet(home));
   let p=(await colors(b))[2];if(sel!==b)return;
   /* If the ring would blend in, lighten the panel; the ring color never changes */
   if(b.rating!=null)for(let i=0;i<30&&con(ramp(b.rating),p)<1.6&&lum(p)<.8;i++)p=hex(rgb(p).map(v=>v+(255-v)*.08));
   $('hero').style.setProperty('--b',p);
-  $('stage').innerHTML=`<a class="book" href="${esc(amazon(b))}" target="_blank" rel="noopener" aria-label="${esc(b.name)} on Amazon"><div>${b.cover?`<img src="${esc(big(b.cover))}" alt="Cover of ${esc(b.name)}">`:''}</div></a>
+  steady(tile,()=>$('stage').innerHTML=`<a class="book" href="${esc(amazon(b))}" target="_blank" rel="noopener" aria-label="${esc(b.name)} on Amazon"><div>${b.cover?`<img src="${esc(big(b.cover))}" alt="Cover of ${esc(b.name)}">`:''}</div></a>
   <div class="txt"><div class="top"><h1><a href="${esc(amazon(b))}" target="_blank" rel="noopener">${esc(b.name)}</a></h1><p class="by">${esc(b.author)}<br>${b.dateRead?'Read '+when(b.dateRead):''} ${fmt(b)}</p></div><div class="bot">${b.review?`<p class="rev"><span>${esc(b.review)}</span></p>`:''}${admin?`<div class="own"><button class="btn" data-do="edit">Edit</button>${b.rating!=null?`<a class="btn" href="/compare?book=${b.id}">Match up</a>`:''}<button class="btn" data-do="delete">Delete</button></div>`:''}</div></div>
-  <div class="score">${b.rating!=null?`<b style="${ring(b.rating)}"><i>${b.rating}</i></b>`:''}${b.rank?`#${b.rank} of ${all.filter(x=>x.rating!=null).length}`:'Not rated'}</div>`;
+  <div class="score">${b.rating!=null?`<b style="${ring(b.rating)}"><i>${b.rating}</i></b>`:''}${b.rank?`#${b.rank} of ${all.filter(x=>x.rating!=null).length}`:'Not rated'}</div>`);
   const im=$('stage').querySelector('img');if(im){const back=()=>{if(im.getAttribute('src')!==b.cover)im.src=b.cover};im.onerror=back;im.onload=()=>{if(im.naturalWidth<50)back()}}
   document.querySelectorAll('[data-id]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.id==b.id)));
-  if(scroll)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 function drawWall(){
   const q=$('q').value.trim().toLowerCase(),y=year,s=$('so').value;
   let l=all.filter(b=>(!y||(b.dateRead||'').startsWith(y))&&(!q||(b.title+' '+b.author).toLowerCase().includes(q)));
   if(s==='new')l=[...l].sort((a,b)=>(b.dateRead||'').localeCompare(a.dateRead||''));else if(s==='worst')l=[...l.filter(b=>b.rating!=null).reverse(),...l.filter(b=>b.rating==null)];
   $('count').textContent=l.length===all.length?'Every book':`${l.length} ${l.length===1?'book':'books'}`;
-  $('wall').innerHTML=l.slice(0,shown).map(b=>`<button class="t" data-id="${b.id}" aria-pressed="${b===sel}"><span class="c">${b.cover?`<img loading="lazy" fetchpriority="low" crossorigin="anonymous" src="${esc(thumb(b.cover))}" alt="" onload="if(this.naturalWidth<5)this.remove()" onerror="retry(this)">`:''}<u>${esc(b.name)}</u></span>${b.rating!=null?`<span class="sc" style="${ring(b.rating)}"><em>${b.rating}</em><q>#${b.rank}</q></span>`:'<span class="sc none">Not rated</span>'}<strong>${esc(b.name)}</strong><small>${esc(b.author)}</small><small>${when(b.dateRead)} ${fmt(b)}</small></button>`).join('');
+  $('wall').innerHTML=l.slice(0,shown).map(b=>`<button class="t" data-id="${b.id}" aria-pressed="${b===sel}"><span class="c"><span class="f"><span class="fr">${b.cover?`<img loading="lazy" fetchpriority="low" crossorigin="anonymous" src="${esc(thumb(b.cover))}" alt="" onload="if(this.naturalWidth<5)this.remove()" onerror="retry(this)">`:''}<u>${esc(b.name)}</u></span></span></span>${b.rating!=null?`<span class="sc" style="${ring(b.rating)}"><em>${b.rating}</em><q>#${b.rank}</q></span>`:'<span class="sc none">Not rated</span>'}<strong>${esc(b.name)}</strong><small>${esc(b.author)}</small><small>${when(b.dateRead)} ${fmt(b)}</small></button>`).join('');
   $('more').hidden=l.length<=shown;
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-year]'),d=e.target.closest('[data-id]');
   if(t)setYear(t.dataset.year)
-  else if(d)pick(all.find(b=>b.id==d.dataset.id),d.classList.contains('t'));
+  else if(d){const b=all.find(b=>b.id==d.dataset.id);d.classList.contains('t')?flip(d,b):pick(b)}
 });
 $('yr').addEventListener('change',e=>setYear(e.target.value));
 $('tabs').addEventListener('change',e=>{if(e.target.id==='old'){setYear(e.target.value);$('old').focus({preventScroll:true})}});
