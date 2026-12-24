@@ -40,7 +40,8 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .brand{font:400 32px/1 Caprasimo,serif}
 .tabs{display:flex;flex-wrap:wrap;gap:4px}
 .tabs button{min-height:44px;padding:6px 16px;border-radius:99px;font-weight:700}
-.head .tabs [aria-pressed=true]{background:var(--f);color:var(--b)}
+.head .tabs [aria-pressed=true],.old.on{background:var(--f);color:var(--b)}
+.old{position:relative;display:inline-flex;align-items:center;border-radius:99px}.old select{appearance:none;-webkit-appearance:none;min-height:44px;padding:6px 34px 6px 16px;border:0;border-radius:99px;background:none;color:inherit;font-weight:700;cursor:pointer}.old option{color:#15141a;background:#fff}.old svg{position:absolute;right:15px;pointer-events:none}
 .stage{display:grid;grid-template-columns:230px minmax(0,1fr) auto;gap:20px 52px;align-items:center;min-height:430px;padding-top:30px;padding-bottom:22px}
 .book{display:block;perspective:1100px;width:216px}
 .book div{position:relative;transform:rotateY(-16deg);transform-style:preserve-3d;border-radius:2px 5px 5px 2px;box-shadow:3px 2px 0 #f4efe4,6px 4px 0 #d9d2c3,9px 6px 0 #f4efe4,26px 24px 34px rgba(0,0,0,.38)}
@@ -108,7 +109,7 @@ dialog label{display:block;font-weight:700;font-size:15px}dialog input,dialog se
 .rev{font-size:21px;margin:20px 0}.rev::before{font-size:84px}.rv-big .rev{font-size:24px}.rv-drop .rev::first-letter{font-size:64px;padding:6px 9px 0 0}.rv-open .rev,.rv-slant .rev{padding-left:54px}.rv-above .rev::before,.rv-top .rev::before{height:54px}.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}.ctl,.ctl input{width:100%}.ctl select{flex:1}
 }
 @media(max-width:760px){
-.head{padding-top:14px;gap:4px 8px}.brand{font-size:22px}.head .tabs{gap:2px}.head .tabs button{padding:6px 10px;font-size:15px}
+.head{padding-top:14px;gap:4px 6px}.brand{font-size:21px}.head .tabs{gap:0;flex-wrap:nowrap}.head .tabs button{padding:6px 9px;font-size:15px}.old select{padding:6px 23px 6px 9px;font-size:16px}.old svg{right:7px;width:11px}
 .stage{padding-top:16px;padding-bottom:6px;gap:12px 24px}.rev{margin:12px 0 8px}.by{margin-bottom:6px}
 .shelf{padding-top:24px}.row{zoom:.8}.board{height:50px;line-height:54px}.ar{bottom:-47px;width:44px;height:44px;box-shadow:none}
 .adm{gap:6px}.adm .btn{padding:9px 13px;font-size:15px}.tools{padding-top:30px;padding-bottom:18px}
@@ -213,9 +214,11 @@ function split(){
   const room=innerWidth>760?innerWidth-48:(innerWidth-32)/.8;let x=0;sets=[[]];
   for(const b of shelfBooks()){const w=wide(b)+2;if(x+w>room&&sets.at(-1).length){sets.push([]);x=0}sets.at(-1).push(b);x+=w}
 }
+/* All time, this year, and a menu for every earlier year */
 function drawTabs(){
-  const now=new Date().getFullYear(),ys=['',...[now,now-1].map(String).filter(y=>all.some(b=>(b.dateRead||'').startsWith(y)))];if(!ys.includes(year))ys.push(year);
-  $('tabs').innerHTML=ys.map(y=>`<button data-year="${y}" aria-pressed="${y===year}">${y||'All time'}</button>`).join('');
+  const now=String(new Date().getFullYear()),ys=[...new Set(all.map(b=>(b.dateRead||'').slice(0,4)).filter(Boolean))].sort().reverse(),older=ys.filter(y=>y!==now),on=older.includes(year);
+  const tab=(y,t)=>`<button data-year="${y}" aria-pressed="${y===year}">${t}</button>`;
+  $('tabs').innerHTML=tab('','All time')+(ys.includes(now)?tab(now,now):'')+(older.length?`<span class="old${on?' on':''}"><select id="old" aria-label="Older years"><option value="" hidden ${on?'':'selected'}>Older</option>${older.map(y=>`<option ${y===year?'selected':''}>${y}</option>`).join('')}</select><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg></span>`:'');
 }
 function drawSet(i){
   at=Math.max(0,Math.min(i,sets.length-1));const l=sets[at],before=sets.slice(0,at).reduce((n,x)=>n+x.length,0),total=sets.reduce((n,x)=>n+x.length,0);
@@ -268,6 +271,7 @@ document.addEventListener('click',e=>{
   else if(d)pick(all.find(b=>b.id==d.dataset.id),d.classList.contains('t'));
 });
 $('yr').addEventListener('change',e=>setYear(e.target.value));
+$('tabs').addEventListener('change',e=>{if(e.target.id==='old'){setYear(e.target.value);$('old').focus({preventScroll:true})}});
 for(const i of['q','so'])$(i).addEventListener('input',()=>{shown=36;drawWall()});
 $('prev').onclick=()=>drawSet(at-1);$('next').onclick=()=>drawSet(at+1);
 let tx=0;$('shelf').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
