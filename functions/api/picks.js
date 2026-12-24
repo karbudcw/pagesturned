@@ -1,5 +1,7 @@
-/* Matchup picks for compare.html. Admin only, stored apart from the library.
-   GET  returns { picks }.
+/* Matchup picks for compare.html, stored apart from the library.
+   GET  returns { picks }. Open to anyone, so the nightly backup needs no key. A
+        key that is sent must still be right: compare.html checks it this way.
+   Saving needs the admin key.
    POST { picks: [...] } merges by id, so a stale copy can never erase picks.
    POST { backup: true } copies the current library to a dated KV key. */
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -8,8 +10,10 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 });
 
 export async function onRequest({ request, env }) {
-  const token = request.headers.get("Authorization")?.replace("Bearer ", "");
-  if (!env.ADMIN_KEY || token !== env.ADMIN_KEY) return json({ error: "Unauthorized" }, 401);
+  const auth = request.headers.get("Authorization");
+  const token = auth?.replace("Bearer ", "");
+  const openRead = request.method === "GET" && auth === null;
+  if (!openRead && (!env.ADMIN_KEY || token !== env.ADMIN_KEY)) return json({ error: "Unauthorized" }, 401);
 
   try {
     if (request.method === "GET") {
