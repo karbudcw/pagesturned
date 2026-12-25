@@ -61,7 +61,7 @@ h1{font:400 clamp(30px,4vw,46px)/1.06 Caprasimo,serif;text-wrap:balance}
 .rv-above .rev,.rv-top .rev{margin-top:20px}.rv-above .rev::before,.rv-top .rev::before{display:block;height:74px;margin-left:-4px}
 
 .stage a{color:inherit}h1 a{text-decoration:none}h1 a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
-.score{text-align:center;font-weight:500}.score b{position:relative;display:grid;place-items:center;width:176px;height:176px;margin:0 auto 14px}.score b::before,.score b::after{content:'';position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(closest-side,transparent 82%,#000 83.5%);mask:radial-gradient(closest-side,transparent 82%,#000 83.5%)}.score b::before{background:#15141a;opacity:.13}.score b::after{background:conic-gradient(var(--r) var(--w),transparent 0)}.score i{font:700 72px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums}
+.score{text-align:center;font-weight:500}.score>span{display:block;line-height:1.45}.score b{position:relative;display:grid;place-items:center;width:176px;height:176px;margin:0 auto 14px}.score b::before,.score b::after{content:'';position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(closest-side,transparent 82%,#000 83.5%);mask:radial-gradient(closest-side,transparent 82%,#000 83.5%)}.score b::before{background:#15141a;opacity:.13}.score b::after{background:conic-gradient(var(--r) var(--w),transparent 0)}.score i{font:700 72px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums}
 .shelf{overflow:hidden;padding-top:34px;touch-action:pan-y}
 .case{position:relative}.ar{position:absolute;z-index:3;bottom:112px;width:48px;height:48px;border-radius:50%;background:#fff;color:#15141a;box-shadow:0 3px 12px rgba(0,0,0,.45);display:grid;place-items:center}.ar[hidden]{display:none}#prev{left:12px}#next{right:12px}
 .row{display:flex;align-items:flex-end;gap:2px;width:max-content;margin:0 auto;padding:0 24px}
@@ -110,7 +110,7 @@ dialog label{display:block;font-weight:700;font-size:15px}dialog input,dialog se
 .in,.foot{padding-left:16px;padding-right:16px}.row{padding:0 20px}
 .stage{grid-template-columns:118px minmax(0,1fr);gap:16px 26px;min-height:0;align-items:start}.book{width:112px}
 .stage .txt{display:contents}.stage .top{grid-column:2}.stage .bot{grid-column:1/-1}
-.score{grid-column:2;grid-row:2;display:flex;align-items:center;gap:14px;white-space:nowrap}.score b{width:96px;height:96px;margin:0}.score i{font-size:38px}.book{grid-row:1/3}
+.score{grid-column:2;grid-row:2;display:flex;align-items:center;gap:14px;white-space:nowrap;text-align:left}.score b{width:96px;height:96px;margin:0}.score i{font-size:38px}.book{grid-row:1/3}
 .rev{font-size:21px;margin:20px 0}.rev::before{font-size:84px}.rv-big .rev{font-size:24px}.rv-drop .rev::first-letter{font-size:64px;padding:6px 9px 0 0}.rv-open .rev,.rv-slant .rev{padding-left:54px}.rv-above .rev::before,.rv-top .rev::before{height:54px}.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}.ctl,.ctl input{width:100%}.ctl select{flex:1}
 }
 @media(max-width:760px){
@@ -289,9 +289,11 @@ async function pick(b,tile){
   /* If the ring would blend in, lighten the panel; the ring color never changes */
   if(b.rating!=null)for(let i=0;i<30&&con(ramp(b.rating),p)<1.6&&lum(p)<.8;i++)p=hex(rgb(p).map(v=>v+(255-v)*.08));
   $('hero').style.setProperty('--b',p);
+  /* With a year chosen, also show where the book ranks among that year's rated books */
+  const inYear=year&&(b.dateRead||'').startsWith(year)?all.filter(x=>x.rating!=null&&(x.dateRead||'').startsWith(year)):[];
   steady(tile,()=>$('stage').innerHTML=`<a class="book" href="${esc(amazon(b))}" target="_blank" rel="noopener" aria-label="${esc(b.name)} on Amazon"><div>${b.cover?`<img src="${esc(big(b.cover))}" alt="Cover of ${esc(b.name)}">`:''}</div></a>
   <div class="txt"><div class="top"><h1><a href="${esc(amazon(b))}" target="_blank" rel="noopener">${esc(b.name)}</a></h1><p class="by">${esc(b.author)}<br>${b.dateRead?'Read '+when(b.dateRead):''} ${fmt(b)}</p></div><div class="bot">${b.review?`<p class="rev"><span>${esc(b.review)}</span></p>`:''}${admin?`<div class="own"><button class="btn" data-do="edit">Edit</button>${b.rating!=null?`<a class="btn" href="/compare?book=${b.id}">Match up</a>`:''}<button class="btn" data-do="delete">Delete</button></div>`:''}</div></div>
-  <div class="score">${b.rating!=null?`<b style="${ring(b.rating)}"><i>${b.rating}</i></b>`:''}${b.rank?`#${b.rank} of ${all.filter(x=>x.rating!=null).length}`:'Not rated'}</div>`);
+  <div class="score">${b.rating!=null?`<b style="${ring(b.rating)}"><i>${b.rating}</i></b>`:''}<span>${b.rank?`#${b.rank} of ${all.filter(x=>x.rating!=null).length}${inYear.length>1?`<br>#${inYear.indexOf(b)+1} in ${year}`:''}`:'Not rated'}</span></div>`);
   const im=$('stage').querySelector('img');if(im){const back=()=>{if(im.getAttribute('src')!==b.cover)im.src=b.cover};im.onerror=back;im.onload=()=>{if(im.naturalWidth<50)back()}}
   document.querySelectorAll('[data-id]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.id==b.id)));
 }
