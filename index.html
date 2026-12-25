@@ -271,16 +271,10 @@ function flip(t,b){
   t.querySelector('.bk')?.remove();t.classList.remove('flip');
   const k=document.createElement('span'),x=document.createElement('span');k.className='bk';k.setAttribute('aria-hidden','true');x.textContent=b.review||'No review for this one.';k.append(x);t.querySelector('.f').append(k);
   k.style.background=(cache[b.cover]||[])[2]||'#e9dfcd';colors(b).then(c=>k.style.background=c[2]);
-  /* Phone covers are narrow, so the card opens wider there: over its neighbors, never past the edge */
-  const w=t.offsetWidth,small=w<140;
-  if(small){
-    const wall=$('wall').clientWidth,wide=Math.min(212,wall),x0=t.getBoundingClientRect().left-$('wall').getBoundingClientRect().left;
-    const dx=Math.max(-x0,Math.min((w-wide)/2,wall-x0-wide));   // where the open card starts, relative to its cover
-    k.style.cssText+=`;width:${wide}px;right:auto;left:${dx}px;padding:11px 14px`;
-  }
-  /* Largest type that fits the cover */
+  /* Largest type that fits; the back is always exactly the size of the cover */
+  const small=t.offsetWidth<140;if(small)k.style.cssText+=';padding:7px 8px;line-height:1.2';
   const room=k.clientHeight-2*parseFloat(getComputedStyle(k).paddingTop);
-  for(let z=small?17:20;z>=11;z-=.5){k.style.fontSize=z+'px';if(x.offsetHeight<=room&&x.scrollWidth<=x.clientWidth)break}
+  for(let z=small?16:20;z>=9;z-=.5){k.style.fontSize=z+'px';if(x.offsetHeight<=room&&x.scrollWidth<=x.clientWidth)break}
   k.style.visibility='hidden';t.classList.add('open','turn');
   turn(t,()=>{k.style.visibility='';t.classList.add('flip')});
   pick(b,t);
