@@ -222,8 +222,11 @@ function split(){
 /* All time, this year, and a menu for every earlier year */
 function drawTabs(){
   const now=String(new Date().getFullYear()),ys=[...new Set(all.map(b=>(b.dateRead||'').slice(0,4)).filter(Boolean))].sort().reverse(),older=ys.filter(y=>y!==now),on=older.includes(year);
-  const tab=(y,t)=>`<button data-year="${y}" aria-pressed="${y===year}">${t}</button>`;
-  $('tabs').innerHTML=tab('','All time')+(ys.includes(now)?tab(now,now):'')+(older.length?`<span class="old${on?' on':''}"><select id="old" aria-label="Older years"><option value="" hidden ${on?'':'selected'}>Older</option>${older.map(y=>`<option ${y===year?'selected':''}>${y}</option>`).join('')}</select><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg></span>`:'');
+  const tab=(y,t)=>`<button data-year="${y}">${t}</button>`;
+  /* Built once: replacing a menu while iPhone is still closing it makes it open again */
+  const key=ys.join()+now;if($('tabs').dataset.key!==key){$('tabs').dataset.key=key;$('tabs').innerHTML=tab('','All time')+(ys.includes(now)?tab(now,now):'')+(older.length?`<span class="old"><select id="old" aria-label="Older years"><option value="" hidden disabled>Older</option>${older.map(y=>`<option>${y}</option>`).join('')}</select><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg></span>`:'');}
+  $('tabs').querySelectorAll('[data-year]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.year===year)));
+  const m=$('old');if(m){const v=on?year:'';if(m.value!==v)m.value=v;m.parentNode.classList.toggle('on',on)}
 }
 function drawSet(i){
   at=Math.max(0,Math.min(i,sets.length-1));const l=sets[at],before=sets.slice(0,at).reduce((n,x)=>n+x.length,0),total=sets.reduce((n,x)=>n+x.length,0);
@@ -241,7 +244,7 @@ function drawSet(i){
   const now=l;Promise.all(done).then(()=>{if(sets[at]===now&&sets[at+1])sets[at+1].forEach(async b=>{await colors(b);if(b.cover)new Image().src=thumb(b.cover)})});
 }
 function drawShelf(){drawTabs();split();drawSet(0)}
-function setYear(y){year=y;$('yr').value=y;shown=36;drawShelf();drawWall();const f=shelfBooks()[0];if(f)pick(f)}
+function setYear(y){year=y;if($('yr').value!==y)$('yr').value=y;shown=36;drawShelf();drawWall();const f=shelfBooks()[0];if(f)pick(f)}
 /* Real Amazon product link: fall back to the ISBN when the saved one isn't */
 function amazon(b){
   if(/^https?:\/\/(www\.)?(amazon\.com\/(.*\/)?(dp|gp\/product)\/[A-Z0-9]{10}(?![A-Z0-9])|amzn\.to\/)/i.test(b.amazonUrl||''))return b.amazonUrl;
@@ -306,7 +309,7 @@ document.addEventListener('click',e=>{
   else if(d){const b=all.find(b=>b.id==d.dataset.id);d.classList.contains('t')?flip(d,b):pick(b)}
 });
 $('yr').addEventListener('change',e=>setYear(e.target.value));
-$('tabs').addEventListener('change',e=>{if(e.target.id==='old'){setYear(e.target.value);$('old').focus({preventScroll:true})}});
+$('tabs').addEventListener('change',e=>{if(e.target.id==='old')setYear(e.target.value)});
 for(const i of['q','so'])$(i).addEventListener('input',()=>{shown=36;drawWall()});
 $('prev').onclick=()=>drawSet(at-1);$('next').onclick=()=>drawSet(at+1);
 let tx=0;$('shelf').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
