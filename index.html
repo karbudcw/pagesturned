@@ -32,7 +32,7 @@
 :root{--bg:#f5efe3;--ink:#1d1b2e;--soft:#5b5661;--pill:#e6dcc9}
 *{box-sizing:border-box;margin:0;min-width:0}html{overflow-anchor:none}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .in{max-width:1200px;margin:0 auto;padding:0 24px}
 .hero{--f:#15141a;background:var(--b,#e9dfcd);color:var(--f,#15141a);transition:background-color .35s,color .35s}
@@ -79,10 +79,11 @@ h2{font:400 32px/1.1 Caprasimo,serif}
 .ctl input{width:210px}.ctl input::placeholder{color:var(--soft)}
 .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:34px 24px;align-items:start}
 .t{display:block;width:100%;text-align:left}
-.t .c{display:block;position:relative;aspect-ratio:2/3;perspective:900px;transition:transform .2s}.t .f{display:block;position:absolute;inset:0;transition:transform .45s cubic-bezier(.3,.1,.2,1)}
+.t .c{display:block;position:relative;aspect-ratio:2/3;transition:transform .2s}.t .f{display:block;position:absolute;inset:0}
 .t .fr,.t .bk{position:absolute;inset:0;border-radius:4px;overflow:hidden;background:var(--pill);box-shadow:0 0 0 1px rgba(128,128,128,.35),0 8px 16px rgba(0,0,0,.22)}.t .fr{display:block}
-/* 3D exists only on the one tile being turned, which keeps phones smooth */
-.turn .f{transform-style:preserve-3d}.turn .fr,.turn .bk{-webkit-backface-visibility:hidden;backface-visibility:hidden}.turn .bk{transform:rotateY(180deg)}.flip .f{transform:rotateY(180deg)}.turn{position:relative;z-index:2}.t.flip[aria-pressed=true] .c{outline:none}.t .bk{box-shadow:0 0 0 1px rgba(0,0,0,.18),0 10px 26px rgba(0,0,0,.34)}
+/* The turn is two quarter turns with the sides swapped edge-on. Safari on iPhone
+   does not reliably hide the far side of a true 3D card, so nothing relies on that. */
+.flip .fr{visibility:hidden}.turn{position:relative;z-index:2}.t.flip[aria-pressed=true] .c{outline:none}.t .bk{box-shadow:0 0 0 1px rgba(0,0,0,.18),0 10px 26px rgba(0,0,0,.34)}
 .t .bk{display:flex;align-items:center;padding:14px;color:#15141a;font:400 19px/1.32 Newsreader,Georgia,serif}.bk span{display:block;width:100%;overflow-wrap:break-word}
 .t:hover .c{transform:translateY(-5px)}.t[aria-pressed=true] .c{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}
 .t u{position:absolute;inset:0;padding:14px;text-decoration:none;font:400 17px/1.2 Caprasimo,serif}.t img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
@@ -254,10 +255,20 @@ function steady(el,change){
   const y=el.getBoundingClientRect().top;change();const d=el.getBoundingClientRect().top-y;if(d)scrollBy({top:d,behavior:'instant'});
 }
 /* Turn a cover over to its review, one at a time */
-function unflip(t){t.classList.remove('flip');setTimeout(()=>{if(!t.classList.contains('flip')){t.classList.remove('turn');t.querySelector('.bk')?.remove()}},480)}
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+function turn(t,swap){
+  const f=t.querySelector('.f'),me=t.turning={},at=d=>({transform:`perspective(900px) rotateY(${d}deg)`});
+  f.getAnimations().forEach(a=>a.cancel());
+  if(still.matches||!f.animate)return swap();
+  f.animate([at(0),at(90)],{duration:170,easing:'ease-in',fill:'forwards'}).onfinish=()=>{
+    if(t.turning!==me)return;
+    swap();f.getAnimations().forEach(a=>a.cancel());f.animate([at(-90),at(0)],{duration:230,easing:'ease-out'});
+  };
+}
+function unflip(t){t.classList.remove('open');turn(t,()=>{t.classList.remove('flip','turn');t.querySelector('.bk')?.remove()})}
 function flip(t,b){
-  const open=t.classList.contains('flip');document.querySelectorAll('.t.flip').forEach(unflip);if(open)return;
-  t.querySelector('.bk')?.remove();
+  const open=t.classList.contains('open');document.querySelectorAll('.t.open').forEach(unflip);if(open)return;
+  t.querySelector('.bk')?.remove();t.classList.remove('flip');
   const k=document.createElement('span'),x=document.createElement('span');k.className='bk';k.setAttribute('aria-hidden','true');x.textContent=b.review||'No review for this one.';k.append(x);t.querySelector('.f').append(k);
   k.style.background=(cache[b.cover]||[])[2]||'#e9dfcd';colors(b).then(c=>k.style.background=c[2]);
   /* Phone covers are narrow, so the card opens wider there: over its neighbors, never past the edge */
@@ -265,16 +276,17 @@ function flip(t,b){
   if(small){
     const wall=$('wall').clientWidth,wide=Math.min(212,wall),x0=t.getBoundingClientRect().left-$('wall').getBoundingClientRect().left;
     const dx=Math.max(-x0,Math.min((w-wide)/2,wall-x0-wide));   // where the open card starts, relative to its cover
-    k.style.cssText+=`;width:${wide}px;right:auto;left:${w-dx-wide}px;padding:11px 14px`;   // mirrored, because the card is turned over
+    k.style.cssText+=`;width:${wide}px;right:auto;left:${dx}px;padding:11px 14px`;
   }
   /* Largest type that fits the cover */
   const room=k.clientHeight-2*parseFloat(getComputedStyle(k).paddingTop);
   for(let z=small?17:20;z>=11;z-=.5){k.style.fontSize=z+'px';if(x.offsetHeight<=room&&x.scrollWidth<=x.clientWidth)break}
-  t.classList.add('turn');t.offsetWidth;t.classList.add('flip');
+  k.style.visibility='hidden';t.classList.add('open','turn');
+  turn(t,()=>{k.style.visibility='';t.classList.add('flip')});
   pick(b,t);
 }
 async function pick(b,tile){
-  if(!tile)document.querySelectorAll('.t.flip').forEach(unflip);
+  if(!tile)document.querySelectorAll('.t.open').forEach(unflip);
   sel=b;const home=sets.findIndex(x=>x.includes(b));if(home>=0&&home!==at)steady(tile,()=>drawSet(home));
   let p=(await colors(b))[2];if(sel!==b)return;
   /* If the ring would blend in, lighten the panel; the ring color never changes */
