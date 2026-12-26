@@ -9,9 +9,9 @@
        appear at /?admin. Covers come through /api/cover. -->
 
   <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 
   <!-- Open Graph / Social Media -->
   <meta property="og:title" content="Pages Turned">
@@ -105,8 +105,8 @@ dialog{width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);margin:
 dialog::backdrop{background:rgba(20,18,30,.55)}dialog h2{margin-bottom:16px}
 dialog label{display:block;font-weight:700;font-size:15px}dialog input,dialog select,dialog textarea{display:block;width:100%;min-height:44px;margin:4px 0 14px;padding:9px 12px;border:1px solid #b9b5c2;border-radius:8px;background:#fff;font:400 16px/1.4 Figtree,sans-serif;color:inherit}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.err{color:#8c2318;font-weight:700;margin-bottom:12px}.err:empty{display:none}.isbn{display:flex;gap:8px;align-items:end}.isbn label{flex:1}.isbn .btn{margin-bottom:14px}
-.sign{text-align:center;padding:0 0 40px}.sign button{background:none;border:0;padding:6px;cursor:pointer;border-radius:50%}.sign svg{display:block;width:56px;height:56px}
-.stats{border-top:1px solid var(--pill);padding-top:36px;padding-bottom:56px;display:grid;grid-template-columns:auto minmax(0,520px);justify-content:space-between;gap:32px 60px;align-items:end}
+.sign{padding-bottom:30px}.sign::before{content:'';display:block;flex:0 0 100%;height:1px;background:var(--pill);margin-bottom:10px}.sign{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;font-size:16px}.sign p{display:flex;align-items:center;gap:12px;margin:0;color:var(--soft)}.sign svg{width:36px;height:36px;flex:none}.sign button{background:none;border:0;color:inherit;font:inherit;font-weight:500;padding:10px 0;min-height:44px;cursor:pointer;white-space:nowrap}@media(max-width:420px){.sign{font-size:15px;gap:0 6px}.sign p{gap:9px}.sign svg{width:30px;height:30px}}
+.stats{border-top:1px solid var(--pill);padding-top:36px;padding-bottom:36px;display:grid;grid-template-columns:auto minmax(0,520px);justify-content:space-between;gap:32px 60px;align-items:end}
 .nums{display:flex;flex-wrap:wrap;gap:20px 40px}.nums b{display:block;font:400 32px/1.1 Caprasimo,serif}.nums span{color:var(--soft);font-size:15px}
 .dist{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;align-items:end;text-align:center;font-size:14px}.dist i{display:block;min-height:3px;border-radius:3px 3px 0 0;margin:4px 0 6px}
 @media(max-width:760px){.stats{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}
@@ -147,7 +147,7 @@ dialog label{display:block;font-weight:700;font-size:15px}dialog input,dialog se
 </main>
 <div class="foot"><button class="more" id="more">Show more</button></div>
 <footer class="in stats" id="stats"></footer>
-<div class="sign"><button id="top" aria-label="Back to the top"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25.5" fill="none" stroke="#d9c9a6" stroke-width="9"/><circle cx="32" cy="32" r="25.5" fill="none" stroke="#1c7a47" stroke-width="9" stroke-dasharray="144.1991027997715 160.22122533307945" transform="rotate(-90 32 32)"/><path fill="#1d1b2e" transform="translate(18.365 46.000) scale(0.02023 -0.02023)" d="M1388 860Q1388 737 1341.5 652.0Q1295 567 1215.5 514.0Q1136 461 1036.0 437.0Q936 413 828 413Q745 413 665 430V327Q665 279 689.0 258.0Q713 237 745.0 223.5Q777 210 801.0 186.0Q825 162 825 109Q825 52 792.5 26.0Q760 0 706 0H158Q105 0 72.0 26.5Q39 53 39 109Q39 160 59.0 185.5Q79 211 106.0 227.0Q133 243 153.0 264.0Q173 285 173 327V1057Q173 1100 153.0 1121.5Q133 1143 106.0 1159.0Q79 1175 59.0 1200.0Q39 1225 39 1275Q39 1331 72.0 1357.5Q105 1384 158 1384H678Q803 1384 928.5 1357.0Q1054 1330 1158.0 1269.5Q1262 1209 1325.0 1108.0Q1388 1007 1388 860ZM915 875Q915 988 849.0 1073.0Q783 1158 665 1162V612Q676 611 687 611Q803 611 859.0 690.0Q915 769 915 875Z"/></svg></button></div>
+<div class="in sign"><p><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27.5" fill="none" stroke="#d9c9a6" stroke-width="8.5"/><circle cx="32" cy="32" r="27.5" fill="none" stroke="#1c7a47" stroke-width="8.5" stroke-dasharray="155.50883635269477 172.78759594743863" transform="rotate(-90 32 32)"/><path fill="#1c7a47" transform="translate(16.818 47.500) scale(0.02240 -0.02240)" d="M1388 860Q1388 737 1341.5 652.0Q1295 567 1215.5 514.0Q1136 461 1036.0 437.0Q936 413 828 413Q745 413 665 430V327Q665 279 689.0 258.0Q713 237 745.0 223.5Q777 210 801.0 186.0Q825 162 825 109Q825 52 792.5 26.0Q760 0 706 0H158Q105 0 72.0 26.5Q39 53 39 109Q39 160 59.0 185.5Q79 211 106.0 227.0Q133 243 153.0 264.0Q173 285 173 327V1057Q173 1100 153.0 1121.5Q133 1143 106.0 1159.0Q79 1175 59.0 1200.0Q39 1225 39 1275Q39 1331 72.0 1357.5Q105 1384 158 1384H678Q803 1384 928.5 1357.0Q1054 1330 1158.0 1269.5Q1262 1209 1325.0 1108.0Q1388 1007 1388 860ZM915 875Q915 988 849.0 1073.0Q783 1158 665 1162V612Q676 611 687 611Q803 611 859.0 690.0Q915 769 915 875Z"/></svg>The TL;DR of book reviews</p><button id="top">Back to top <span aria-hidden="true">↑</span></button></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate><h2 id="dt">Add a book</h2>
   <div class="isbn"><label>ISBN<input name="isbn" inputmode="numeric" autocomplete="off"></label><button class="btn alt" type="button" id="look">Look up</button></div>
   <p class="err" id="err" role="alert"></p>
