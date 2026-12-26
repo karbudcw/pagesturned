@@ -116,7 +116,7 @@ dialog label{display:block;font-weight:700;font-size:15px}dialog input,dialog se
 .stage{grid-template-columns:118px minmax(0,1fr);gap:16px 26px;min-height:0;align-items:start}.book{width:112px}
 .stage .txt{display:contents}.stage .top{grid-column:2}.stage .bot{grid-column:1/-1}
 .score{grid-column:2;grid-row:2;display:flex;align-items:center;gap:14px;white-space:nowrap;text-align:left}.score b{width:96px;height:96px;margin:0}.score i{font-size:38px}.book{grid-row:1/3}
-.rev{font-size:21px;margin:20px 0}.rev::before{font-size:84px}.rv-big .rev{font-size:24px}.rv-drop .rev::first-letter{font-size:64px;padding:6px 9px 0 0}.rv-open .rev,.rv-slant .rev{padding-left:54px}.rv-above .rev::before,.rv-top .rev::before{height:54px}.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}.ctl,.ctl input{width:100%}.ctl select{flex:1}
+.rev{font-size:21px;margin:20px 0}.rev::before{font-size:84px}.rv-big .rev{font-size:24px}.rv-drop .rev::first-letter{font-size:64px;padding:6px 9px 0 0}.rv-open .rev,.rv-slant .rev{padding-left:54px}.rv-above .rev::before,.rv-top .rev::before{height:54px}.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}.ctl{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ctl input{width:100%;min-width:0}
 }
 @media(max-width:760px){
 .head{padding-top:14px;gap:10px 6px}.brand{font-size:21px}.brand small{font-size:12px;margin-top:2px}.head .tabs{gap:0;flex-wrap:nowrap}.head .tabs button{padding:6px 9px;font-size:15px}.old select{padding:6px 23px 6px 9px;font-size:16px}.old svg{right:7px;width:11px}
@@ -150,6 +150,7 @@ dialog label{display:block;font-weight:700;font-size:15px}dialog input,dialog se
 <main class="in">
   <div class="tools"><h2 id="count">Every book</h2><div class="ctl">
     <input id="q" type="search" placeholder="Title or author" aria-label="Search title or author">
+    <select id="kd" aria-label="Fiction or nonfiction"><option value="">All books</option><option value="fiction">Fiction</option><option value="nonfiction">Nonfiction</option></select>
     <select id="yr" aria-label="Year read"></select>
     <select id="so" aria-label="Sort"><option value="best">Best first</option><option value="new">Latest first</option><option value="worst">Worst first</option></select>
   </div></div>
@@ -164,7 +165,8 @@ dialog label{display:block;font-weight:700;font-size:15px}dialog input,dialog se
   <label>Title<input name="title"></label>
   <div class="two"><label>Author<input name="author"></label><label>Year published<input name="year" inputmode="numeric"></label>
   <label>Date read<input name="dateRead" type="date"></label><label>Format<select name="format"><option value="physical">Physical</option><option value="ebook">Ebook</option><option value="audiobook">Audiobook</option></select></label>
-  <label>Rating (1 to 100)<input name="rating" type="number" min="1" max="100"></label><label>Page count<input name="pageCount" type="number" min="1"></label></div>
+  <label>Rating (1 to 100)<input name="rating" type="number" min="1" max="100"></label><label>Page count<input name="pageCount" type="number" min="1"></label>
+  <label>Fiction or nonfiction<select name="kind"><option value="">Choose one</option><option value="fiction">Fiction</option><option value="nonfiction">Nonfiction</option></select></label></div>
   <label>Review<textarea name="review" rows="3"></textarea></label>
   <label>Cover address<input name="cover"></label><label>Amazon address<input name="amazonUrl" placeholder="Left blank, it is built from the ISBN"></label>
   <button class="btn" id="save">Save</button> <button class="btn alt" type="button" id="cancel">Cancel</button></form></dialog>
@@ -176,6 +178,9 @@ const when=d=>d?MON[+d.slice(5,7)-1]+' '+d.slice(0,4):'';
 const FMT={ebook:['\u{1F4F1}','Ebook'],audiobook:['\u{1F3A7}','Audiobook'],physical:['\u{1F4D6}','Physical book']};
 const fmt=b=>{const[e,t]=FMT[b.format]||FMT.physical;return`<span role="img" aria-label="${t}" title="${t}">${e}</span>`};
 const FONTS=["700 15px 'Libre Baskerville',serif","500 17px Oswald,sans-serif","700 17px 'Playfair Display',serif","700 19px 'Barlow Condensed',sans-serif","700 15px Figtree,sans-serif","400 16px Caprasimo,serif"];
+/* Books added before the site asked. Everything else here is nonfiction. A saved answer always wins. */
+const FICTION=new Set([1767724094425,1767724094426,1767724094427,1767724094438,1767724094455,1767724094461,1767724094471,1767724094473,1767724094476,1767724094477,1767724094478,1767724094484,1767724094490,1767724094492,1767724094499,1767724094506,1767724094507,1767724094511,1767724094514,1767724094517,1767724094524,1767724094534,1767724094539,1767724094543,1767724094547,1767724094551,1767724094556,1767724094560,1767724094570,1767724094581,1767724094598,1767724094605,1767724094608,1767724094615,1767724094616,1767724094617,1767724094623,1767724094628,1767724094650,1767724094652,1767724094655,1767724094656,1767724094658,1767724094662,1767724094663,1767724094664,1767724094671,1767724094701,1767724094703,1769660375697,1778973124216,1785538243004,1788325019421,1789856345024,1797796929992]);
+const kind=b=>b.kind||(FICTION.has(+b.id)?'fiction':'nonfiction');
 let lib=[],all=[],year='',sel=null,shown=36,cache={};
 try{cache=JSON.parse(localStorage.getItem('pt_colors6'))||{}}catch(e){}
 
@@ -336,8 +341,8 @@ async function pick(b,tile){
   document.querySelectorAll('[data-id]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.id==b.id)));
 }
 function drawWall(){
-  const q=$('q').value.trim().toLowerCase(),y=year,s=$('so').value;
-  let l=all.filter(b=>(!y||(b.dateRead||'').startsWith(y))&&(!q||(b.title+' '+b.author).toLowerCase().includes(q)));
+  const q=$('q').value.trim().toLowerCase(),y=year,s=$('so').value,k=$('kd').value;
+  let l=all.filter(b=>(!y||(b.dateRead||'').startsWith(y))&&(!k||kind(b)===k)&&(!q||(b.title+' '+b.author).toLowerCase().includes(q)));
   if(s==='new')l=[...l].sort((a,b)=>(b.dateRead||'').localeCompare(a.dateRead||''));else if(s==='worst')l=[...l.filter(b=>b.rating!=null).reverse(),...l.filter(b=>b.rating==null)];
   $('count').textContent=l.length===all.length?'Every book':`${l.length} ${l.length===1?'book':'books'}`;
   $('wall').innerHTML=l.slice(0,shown).map(b=>`<button class="t" data-id="${b.id}" aria-pressed="${b===sel}"><span class="c"><span class="f"><span class="fr">${b.cover?`<img loading="lazy" fetchpriority="low" crossorigin="anonymous" src="${esc(thumb(b.cover))}" alt="" onload="if(this.naturalWidth<5)this.remove()" onerror="retry(this)">`:''}<u>${esc(b.name)}</u></span></span></span>${b.rating!=null?`<span class="sc" style="${ring(b.rating)}"><em>${b.rating}</em><q>#${b.rank}</q></span>`:'<span class="sc none">Not rated</span>'}<strong>${esc(b.name)}</strong><small>${esc(b.author)}</small><small>${when(b.dateRead)} ${fmt(b)}</small></button>`).join('');
@@ -350,7 +355,7 @@ document.addEventListener('click',e=>{
 });
 $('yr').addEventListener('change',e=>setYear(e.target.value));
 $('tabs').addEventListener('change',e=>{if(e.target.id==='old')setYear(e.target.value)});
-for(const i of['q','so'])$(i).addEventListener('input',()=>{shown=36;drawWall()});
+for(const i of['q','so','kd'])$(i).addEventListener('input',()=>{shown=36;drawWall()});
 $('prev').onclick=()=>drawSet(at-1);$('next').onclick=()=>drawSet(at+1);
 let tx=0;$('shelf').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
 $('shelf').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)drawSet(at+(d<0?1:-1))},{passive:true});
@@ -396,6 +401,7 @@ async function applyReviews(btn){
   }catch(x){alert(x.message);btn.disabled=false}
 }
 async function store(next){
+  next=next.map(b=>b.kind?b:{...b,kind:kind(b)});
   let res;try{res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${key}`},body:JSON.stringify({books:next})})}catch(e){throw new Error('Could not reach the site. Nothing was saved.')}
   if(res.status===401){sessionStorage.removeItem('pt_admin_key');throw new Error('That admin key was not accepted. Copy anything you need, then reload to enter it again.')}
   if(!res.ok)throw new Error('The save did not go through. Nothing was changed.');
@@ -405,7 +411,7 @@ async function store(next){
 const form=$('form'),dlg=$('dlg');let editing=null;
 function openForm(b){
   editing=b?b.id:null;$('dt').textContent=b?'Edit book':'Add a book';$('err').textContent='';form.reset();
-  const src=b?lib.find(x=>x.id===b.id):{dateRead:new Date().toLocaleDateString('en-CA'),format:'physical'};
+  const old=b&&lib.find(x=>x.id===b.id),src=b?{...old,kind:kind(old)}:{dateRead:new Date().toLocaleDateString('en-CA'),format:'physical'};
   for(const e of form.elements)if(e.name)e.value=src[e.name]??(e.name==='format'?'physical':'');
   dlg.showModal();
 }
@@ -422,8 +428,9 @@ $('look').onclick=async()=>{
 $('cancel').onclick=()=>dlg.close();
 form.onsubmit=async e=>{
   e.preventDefault();const f=form.elements,t=n=>f[n].value.trim();
-  const d={title:t('title'),author:t('author'),year:int(t('year')),cover:t('cover'),amazonUrl:t('amazonUrl'),dateRead:t('dateRead'),pageCount:int(t('pageCount')),rating:int(t('rating')),review:t('review'),format:t('format'),isbn:t('isbn')};
+  const d={title:t('title'),author:t('author'),year:int(t('year')),cover:t('cover'),amazonUrl:t('amazonUrl'),dateRead:t('dateRead'),pageCount:int(t('pageCount')),rating:int(t('rating')),review:t('review'),format:t('format'),kind:t('kind'),isbn:t('isbn')};
   if(!d.title){$('err').textContent='A title is needed.';return}
+  if(!d.kind){$('err').textContent='Choose fiction or nonfiction.';return}
   if(d.rating!==null&&(d.rating<1||d.rating>100)){$('err').textContent='Ratings run from 1 to 100.';return}
   if(!d.amazonUrl&&d.isbn)d.amazonUrl=amazon(d);
   const id=editing??Date.now();$('save').disabled=true;
