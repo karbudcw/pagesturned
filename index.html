@@ -288,7 +288,9 @@ function drawSet(i){
   const now=l;Promise.all(done).then(()=>{if(sets[at]===now&&sets[at+1])sets[at+1].forEach(async b=>{await colors(b);if(b.cover)new Image().src=thumb(b.cover)})});
 }
 function drawShelf(){drawTabs();split();drawSet(0)}
-function setYear(y){year=y;if($('yr').value!==y)$('yr').value=y;shown=36;drawShelf();drawWall();const f=shelfBooks()[0];if(f)pick(f)}
+function setYear(y){year=y;if($('yr').value!==y)$('yr').value=y;shown=36;drawShelf();drawWall();const f=topBook()||shelfBooks()[0];if(f)pick(f)}
+/* The best book in the chosen year and category */
+const topBook=()=>shelfBooks().find(b=>!$('kd').value||kind(b)===$('kd').value);
 /* Real Amazon product link: fall back to the ISBN when the saved one isn't */
 function amazon(b){
   if(/^https?:\/\/(www\.)?(amazon\.com\/(.*\/)?(dp|gp\/product)\/[A-Z0-9]{10}(?![A-Z0-9])|amzn\.to\/)/i.test(b.amazonUrl||''))return b.amazonUrl;
@@ -356,7 +358,8 @@ document.addEventListener('click',e=>{
 });
 $('yr').addEventListener('change',e=>setYear(e.target.value));
 $('tabs').addEventListener('change',e=>{if(e.target.id==='old')setYear(e.target.value)});
-for(const i of['q','kd'])$(i).addEventListener('input',()=>{shown=36;drawWall()});
+$('q').addEventListener('input',()=>{shown=36;drawWall()});
+$('kd').addEventListener('change',()=>{shown=36;drawWall();const f=topBook();if(f)pick(f,$('kd'))});
 $('prev').onclick=()=>drawSet(at-1);$('next').onclick=()=>drawSet(at+1);
 let tx=0;$('shelf').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
 $('shelf').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)drawSet(at+(d<0?1:-1))},{passive:true});
