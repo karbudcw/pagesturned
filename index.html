@@ -120,8 +120,8 @@ dialog label{display:block;font-weight:700;font-size:15px}dialog input,dialog se
 }
 @media(max-width:760px){
 .head{padding-top:14px;gap:10px 6px}.brand{font-size:21px}.brand small{font-size:12px;margin-top:2px}.head .tabs{gap:0;flex-wrap:nowrap}.head .tabs button{padding:6px 9px;font-size:15px}.old select{padding:6px 23px 6px 9px;font-size:16px}.old svg{right:7px;width:11px}
-.stage{padding-top:30px;padding-bottom:6px;gap:12px 24px}.rev{margin:12px 0 8px}.by{margin-bottom:6px}
-.shelf{padding-top:12px}.row{zoom:.8}.board{height:50px;line-height:54px}.ar{bottom:-47px;width:44px;height:44px;box-shadow:none}
+.stage{padding-top:46px;padding-bottom:6px;gap:12px 24px}.rev{margin:12px 0 8px}.by{margin-bottom:6px}
+.shelf{padding-top:20px}.row{zoom:.8}.board{height:50px;line-height:54px}.ar{bottom:-47px;width:44px;height:44px;box-shadow:none}
 .adm{gap:6px}.adm .btn{padding:9px 13px;font-size:15px}.tools{padding-top:30px;padding-bottom:18px}
 }
 @media(hover:none){.sp:hover{transform:none}.sp[aria-pressed=true]:hover{transform:translateY(-26px)}.t:hover .c{transform:none}}
@@ -234,11 +234,24 @@ function drawTabs(){
   $('tabs').querySelectorAll('[data-year]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.year===year)));
   const m=$('old');if(m){const v=on?year:'';if(m.value!==v)m.value=v;m.parentNode.classList.toggle('on',on)}
 }
+/* Long titles make tall spines. Keep every spine under TALL by trimming its
+   cover strip first, then its lettering. */
+const TALL=296;
+function trim(){
+  const l=sets[at]||[];[...$('row').children].forEach((el,n)=>{
+    const [i,sp]=el.children,w=wide(l[n]),c0=Math.min(100,Math.round(w*1.5));i.style.height=c0+'px';sp.style.fontSize=sp.dataset.z+'px';sp.style.maxHeight=sp.style.whiteSpace=sp.style.height='';
+    const k=el.offsetWidth/w||1;let over=el.offsetHeight/k-TALL;if(over<=0)return;
+    const c=Math.max(Math.min(c0,54),c0-over);i.style.height=c+'px';over-=c0-c;
+    if(over>0){const room=sp.offsetHeight/k-over,z=Math.floor(sp.dataset.z*(room-18)/(sp.scrollHeight/k-18)*10)/10;sp.style.maxHeight=room+'px';sp.style.fontSize=Math.max(12,z)+'px';if(z<12){sp.style.whiteSpace='normal';sp.style.justifyContent='center';sp.style.height=room+'px'}}
+  });
+}
+document.fonts?.addEventListener?.('loadingdone',trim);
 function drawSet(i){
   at=Math.max(0,Math.min(i,sets.length-1));const l=sets[at],before=sets.slice(0,at).reduce((n,x)=>n+x.length,0),total=sets.reduce((n,x)=>n+x.length,0);
   $('row').innerHTML=l.map(b=>{
     const n=b.id%6,w=wide(b),h=236+(b.id*37)%56,f=b.name.length>32?FONTS[n].replace(/\d+px/,'14px'):FONTS[n];
-    return`<button class="sp" data-id="${b.id}" aria-label="${esc(b.name)}, ${b.rating??'not rated'}" aria-pressed="${b===sel}" style="width:${w}px;min-height:${h}px"><i style="height:${Math.min(100,Math.round(w*1.5))}px"></i><span style="font:${f}">${esc(b.name)}</span><b>${b.rating??'\u2013'}</b></button>`}).join('');
+    return`<button class="sp" data-id="${b.id}" aria-label="${esc(b.name)}, ${b.rating??'not rated'}" aria-pressed="${b===sel}" style="width:${w}px;min-height:${h}px"><i style="height:${Math.min(100,Math.round(w*1.5))}px"></i><span data-z="${f.match(/(\d+)px/)[1]}" style="font:${f}">${esc(b.name)}</span><b>${b.rating??'\u2013'}</b></button>`}).join('');
+  trim();
   $('place').textContent=sets.length>1?`${before+1}\u2013${before+l.length} of ${total}`:'';
   $('prev').hidden=at===0;$('next').hidden=at===sets.length-1;
   const done=[...$('row').children].map(async(el,k)=>{
