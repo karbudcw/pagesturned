@@ -107,16 +107,19 @@ dialog label{display:block;font-weight:700;font-size:15px}dialog input,dialog se
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.err{color:#8c2318;font-weight:700;margin-bottom:12px}.err:empty{display:none}.isbn{display:flex;gap:8px;align-items:end}.isbn label{flex:1}.isbn .btn{margin-bottom:14px}
 .sign{padding-bottom:36px}.sign::before{content:'';display:block;flex:0 0 100%;height:1px;background:var(--pill);margin-bottom:26px}.sign{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;font-size:16px}.sign p{display:flex;align-items:center;gap:12px;margin:0;color:var(--soft)}.sign svg{width:50px;height:50px;flex:none}.sign p span{line-height:1.3}.sign b{display:block;font:400 23px/1.15 Caprasimo,serif;color:var(--ink)}.sign button{background:none;border:0;color:inherit;font:inherit;font-weight:500;padding:10px 0;min-height:44px;cursor:pointer;white-space:nowrap}@media(max-width:420px){.sign{font-size:15px;gap:0 6px}.sign p{gap:9px}.sign svg{width:44px;height:44px}.sign p span{font-size:14px}.sign b{font-size:21px}}
 .stats{padding-bottom:44px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(36px,6vw,80px)}.stats:not(:empty)::before{content:'';grid-column:1/-1;height:1px;background:var(--pill);margin-bottom:44px}
-.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:space-between;gap:22px 16px}.nums b{display:block;font:400 clamp(30px,3.3vw,40px)/1.1 Caprasimo,serif;white-space:nowrap}.nums span{color:var(--soft);font-size:16px}
+.lab{grid-column:1/-1;margin:-20px 0 22px;color:var(--soft);font-size:16px;font-weight:700}.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:space-between;gap:22px 16px}.nums b{display:block;font:400 clamp(30px,3.3vw,40px)/1.1 Caprasimo,serif;white-space:nowrap}.nums span{color:var(--soft);font-size:16px}
 .nums button{all:unset;position:relative;justify-self:start;cursor:pointer;-webkit-tap-highlight-color:transparent}.nums button:focus-visible{outline:3px solid var(--ink);outline-offset:6px;border-radius:4px}.nums button span{text-decoration:underline;text-decoration-color:#c9bba0;text-underline-offset:4px}.nums em{position:absolute;z-index:3;left:0;top:calc(100% + 8px);width:max-content;max-width:250px;background:var(--ink);color:#fbf3e2;font-style:normal;font-weight:700;font-size:16px;line-height:1.35;padding:10px 14px;border-radius:12px;display:none;pointer-events:none}.nums small{font-weight:400;font-size:15px}@media(hover:hover){.nums button:hover em,.nums button:focus-visible em{display:block}.nums button:hover span{text-decoration-color:currentColor}}
 .dist{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;align-items:end;text-align:center;font-size:14px}.dist i{display:block;min-height:3px;border-radius:3px 3px 0 0;margin:4px 0 6px}
-@media(max-width:760px){.stats{grid-template-columns:minmax(0,1fr);row-gap:36px;padding-bottom:36px}.stats:not(:empty)::before{margin-bottom:0}.two{grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px){.stats{grid-template-columns:minmax(0,1fr);row-gap:36px;padding-bottom:36px}.stats:not(:empty)::before{margin-bottom:0}.lab{margin:-14px 0 -14px}.two{grid-template-columns:minmax(0,1fr)}
 .tabs button{padding:6px 12px}.sc em{width:54px;height:54px;font-size:22px}.sc q{font-size:14px}
 .in,.foot{padding-left:16px;padding-right:16px}.row{padding:0 20px}
 .stage{grid-template-columns:118px minmax(0,1fr);gap:16px 26px;min-height:0;align-items:start}.book{width:112px}
 .stage .txt{display:contents}.stage .top{grid-column:2}.stage .bot{grid-column:1/-1}
 .score{grid-column:2;grid-row:2;display:flex;align-items:center;gap:14px;white-space:nowrap;text-align:left}.score b{width:96px;height:96px;margin:0}.score i{font-size:38px}.book{grid-row:1/3}
-.rev{font-size:21px;margin:20px 0}.rev::before{font-size:84px}.rv-big .rev{font-size:24px}.rv-drop .rev::first-letter{font-size:64px;padding:6px 9px 0 0}.rv-open .rev,.rv-slant .rev{padding-left:54px}.rv-above .rev::before,.rv-top .rev::before{height:54px}.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}.ctl{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ctl input{width:100%;min-width:0}
+.rev{font-size:21px;margin:20px 0}.rev::before{font-size:84px}.rv-big .rev{font-size:24px}.rv-drop .rev::first-letter{font-size:64px;padding:6px 9px 0 0}.rv-open .rev,.rv-slant .rev{padding-left:54px}.rv-above .rev::before,.rv-top .rev::before{height:54px}.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}.ctl{width:100%;flex-wrap:nowrap}.ctl input{flex:1 1 0;width:0;min-width:0;padding:6px 14px}
+.ctl select{flex:none;appearance:none;-webkit-appearance:none;padding:6px 30px 6px 14px;background:var(--pill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 12 12' fill='none' stroke='%231d1b2e' stroke-width='2.5'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center}
+@media(max-width:380px){.ctl{gap:6px}.ctl input{padding:6px 12px}.ctl select{padding:6px 24px 6px 12px;background-position:right 9px center}}
+@media(max-width:350px){.ctl{flex-wrap:wrap}.ctl input{flex:0 0 100%}.ctl select{flex:1}}
 }
 @media(max-width:760px){
 .head{padding-top:14px;gap:10px 6px}.brand{font-size:21px}.brand small{font-size:12px;margin-top:2px}.head .tabs{gap:0;flex-wrap:nowrap}.head .tabs button{padding:6px 9px;font-size:15px}.old select{padding:6px 23px 6px 9px;font-size:16px}.old svg{right:7px;width:11px}
@@ -149,10 +152,9 @@ dialog label{display:block;font-weight:700;font-size:15px}dialog input,dialog se
 </section>
 <main class="in">
   <div class="tools"><h2 id="count">Every book</h2><div class="ctl">
-    <input id="q" type="search" placeholder="Title or author" aria-label="Search title or author">
+    <input id="q" type="search" placeholder="Search" aria-label="Search title or author">
     <select id="kd" aria-label="Fiction or nonfiction"><option value="">All books</option><option value="fiction">Fiction</option><option value="nonfiction">Nonfiction</option></select>
     <select id="yr" aria-label="Year read"></select>
-    <select id="so" aria-label="Sort"><option value="best">Best first</option><option value="new">Latest first</option><option value="worst">Worst first</option></select>
   </div></div>
   <div class="wall" id="wall"></div>
 </main>
@@ -341,9 +343,8 @@ async function pick(b,tile){
   document.querySelectorAll('[data-id]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.id==b.id)));
 }
 function drawWall(){
-  const q=$('q').value.trim().toLowerCase(),y=year,s=$('so').value,k=$('kd').value;
-  let l=all.filter(b=>(!y||(b.dateRead||'').startsWith(y))&&(!k||kind(b)===k)&&(!q||(b.title+' '+b.author).toLowerCase().includes(q)));
-  if(s==='new')l=[...l].sort((a,b)=>(b.dateRead||'').localeCompare(a.dateRead||''));else if(s==='worst')l=[...l.filter(b=>b.rating!=null).reverse(),...l.filter(b=>b.rating==null)];
+  const q=$('q').value.trim().toLowerCase(),y=year,k=$('kd').value;
+  const l=all.filter(b=>(!y||(b.dateRead||'').startsWith(y))&&(!k||kind(b)===k)&&(!q||(b.title+' '+b.author).toLowerCase().includes(q)));
   $('count').textContent=l.length===all.length?'Every book':`${l.length} ${l.length===1?'book':'books'}`;
   $('wall').innerHTML=l.slice(0,shown).map(b=>`<button class="t" data-id="${b.id}" aria-pressed="${b===sel}"><span class="c"><span class="f"><span class="fr">${b.cover?`<img loading="lazy" fetchpriority="low" crossorigin="anonymous" src="${esc(thumb(b.cover))}" alt="" onload="if(this.naturalWidth<5)this.remove()" onerror="retry(this)">`:''}<u>${esc(b.name)}</u></span></span></span>${b.rating!=null?`<span class="sc" style="${ring(b.rating)}"><em>${b.rating}</em><q>#${b.rank}</q></span>`:'<span class="sc none">Not rated</span>'}<strong>${esc(b.name)}</strong><small>${esc(b.author)}</small><small>${when(b.dateRead)} ${fmt(b)}</small></button>`).join('');
   $('more').hidden=l.length<=shown;
@@ -355,7 +356,7 @@ document.addEventListener('click',e=>{
 });
 $('yr').addEventListener('change',e=>setYear(e.target.value));
 $('tabs').addEventListener('change',e=>{if(e.target.id==='old')setYear(e.target.value)});
-for(const i of['q','so','kd'])$(i).addEventListener('input',()=>{shown=36;drawWall()});
+for(const i of['q','kd'])$(i).addEventListener('input',()=>{shown=36;drawWall()});
 $('prev').onclick=()=>drawSet(at-1);$('next').onclick=()=>drawSet(at+1);
 let tx=0;$('shelf').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
 $('shelf').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)drawSet(at+(d<0?1:-1))},{passive:true});
@@ -366,7 +367,7 @@ let lastBook=null;
 function drawStats(){
   const rd=all.filter(b=>b.rating!=null),bk=[[90,101,'90s'],[80,90,'80s'],[70,80,'70s'],[60,70,'60s'],[50,60,'50s'],[0,50,'Under 50']].map(([a,z,t])=>[t,rd.filter(b=>b.rating>=a&&b.rating<z).length,ramp(a||1)]).filter(x=>x[1]),top=Math.max(1,...bk.map(x=>x[1]));
   lastBook=all.reduce((m,b)=>(b.dateRead||'')>(m?.dateRead||'')?b:m,null);const n=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
-  $('stats').innerHTML=`<div class="nums">${n(all.length,'books')}${n(all.reduce((t,b)=>t+(b.pageCount||0),0).toLocaleString('en-US'),'pages')}${n(rd.length?Math.round(rd.reduce((t,b)=>t+b.rating,0)/rd.length):'\u2013','average rating')}${lastBook?`<button id="last" aria-label="Last finished: ${esc(lastBook.name)} by ${esc(lastBook.author)}, ${when(lastBook.dateRead)}. Show it at the top"><b>${when(lastBook.dateRead)}</b><span>last finished</span><em aria-hidden="true">${esc(lastBook.name)}<br><small>${esc(lastBook.author)}</small></em></button>`:''}</div>
+  $('stats').innerHTML=`<p class="lab">All time</p><div class="nums">${n(all.length,'books')}${n(all.reduce((t,b)=>t+(b.pageCount||0),0).toLocaleString('en-US'),'pages')}${n(rd.length?Math.round(rd.reduce((t,b)=>t+b.rating,0)/rd.length):'\u2013','average rating')}${lastBook?`<button id="last" aria-label="Last finished: ${esc(lastBook.name)} by ${esc(lastBook.author)}, ${when(lastBook.dateRead)}. Show it at the top"><b>${when(lastBook.dateRead)}</b><span>last finished</span><em aria-hidden="true">${esc(lastBook.name)}<br><small>${esc(lastBook.author)}</small></em></button>`:''}</div>
   <div class="dist" aria-label="How many books at each rating">${bk.map(([t,c,k])=>`<div>${c}<i style="height:${Math.round(c/top*90)}px;background:${k}"></i>${t}</div>`).join('')}</div>`;
 }
 
