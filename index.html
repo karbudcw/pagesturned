@@ -67,7 +67,7 @@ h1{font:400 clamp(30px,4vw,46px)/1.06 Caprasimo,serif;text-wrap:balance}
 .score{text-align:center;font-weight:500}.score>span{display:block;line-height:1.45}.score b{position:relative;display:grid;place-items:center;width:176px;height:176px;margin:0 auto 14px}.score b::before,.score b::after{content:'';position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(closest-side,transparent 82%,#000 83.5%);mask:radial-gradient(closest-side,transparent 82%,#000 83.5%)}.score b::before{background:#15141a;opacity:.13}.score b::after{background:conic-gradient(var(--r) var(--w),transparent 0)}.score i{font:700 72px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums}
 .shelf{overflow:hidden;padding-top:34px;touch-action:pan-y}
 .case{position:relative}.ar{position:absolute;z-index:3;bottom:112px;width:48px;height:48px;border-radius:50%;background:#fff;color:#15141a;box-shadow:0 3px 12px rgba(0,0,0,.45);display:grid;place-items:center}.ar[hidden]{display:none}#prev{left:12px}#next{right:12px}
-.row{display:flex;align-items:flex-end;gap:2px;width:max-content;margin:0 auto;padding:0 24px}
+.row{display:flex;align-items:flex-end;min-height:296px;gap:2px;width:max-content;margin:0 auto;padding:0 24px}
 .sp{background-color:#77727f;color:#fff;position:relative;flex:none;overflow:hidden;border-radius:3px 3px 0 0;transition:transform .2s;background-size:100% auto;background-position:0 0;background-repeat:no-repeat;display:flex;flex-direction:column;align-items:center}
 .sp::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.38),rgba(255,255,255,.2) 22%,transparent 50%,rgba(0,0,0,.34))}
 .sp:hover{transform:translateY(-8px)}.sp[aria-pressed=true]{transform:translateY(-26px)}
@@ -120,11 +120,20 @@ dialog label{display:block;font-weight:700;font-size:15px}dialog input,dialog se
 }
 @media(max-width:760px){
 .head{padding-top:14px;gap:10px 6px}.brand{font-size:21px}.brand small{font-size:12px;margin-top:2px}.head .tabs{gap:0;flex-wrap:nowrap}.head .tabs button{padding:6px 9px;font-size:15px}.old select{padding:6px 23px 6px 9px;font-size:16px}.old svg{right:7px;width:11px}
-.stage{padding-top:46px;padding-bottom:6px;gap:12px 24px}.rev{margin:12px 0 8px}.by{margin-bottom:6px}
-.shelf{padding-top:20px}.row{zoom:.8}.board{height:50px;line-height:54px}.ar{bottom:-47px;width:44px;height:44px;box-shadow:none}
-.adm{gap:6px}.adm .btn{padding:9px 13px;font-size:15px}.tools{padding-top:30px;padding-bottom:18px}
+/* Fixed heights here keep the brown bar in one place for every book, with "Every book" showing below it; fit() sizes the text to match */
+.stage{padding-top:42px;padding-bottom:4px;gap:12px 24px;min-height:403px;align-content:start}.stage.bare{align-content:center}.rev{margin:8px 0 4px}.stage.rv-big .rev{font-size:var(--rz,24px)}.stage h1{font-size:var(--hz,30px)}.by{margin-bottom:4px}
+.stage .score b{width:var(--sz,88px);height:var(--sz,88px)}.stage .score i{font-size:36px}
+.shelf{padding-top:24px}.row{zoom:.8;min-height:270px}.sp[aria-pressed=true]{transform:translateY(-16px)}.board{height:44px;line-height:48px}.ar{bottom:-44px;width:44px;height:44px;box-shadow:none}
+.adm{gap:6px}.adm .btn{padding:9px 13px;font-size:15px}.tools{padding-top:22px;padding-bottom:18px}
 }
-@media(hover:none){.sp:hover{transform:none}.sp[aria-pressed=true]:hover{transform:translateY(-26px)}.t:hover .c{transform:none}}
+/* Regular-size phones (most iPhones) are shorter as well as narrower, so everything above "Every book" is tighter */
+@media(max-width:420px){
+.stage{min-height:358px;padding-top:28px;gap:10px 22px}.stage.rv-big .rev{font-size:var(--rz,22px)}.stage h1{font-size:var(--hz,28px)}.rev{margin-top:4px}.stage .by{line-height:1.4}
+.stage .score b{width:var(--sz,80px);height:var(--sz,80px)}.stage .score i{font-size:33px}
+.shelf{padding-top:20px}.row{zoom:.72;min-height:250px}.tools{padding-top:16px}
+}
+@media(max-width:380px){.brand{font-size:19px}.brand small{font-size:11px}.head{column-gap:4px}.head .tabs button{padding:6px 7px;font-size:14px}.old select{padding:6px 19px 6px 7px}.old svg{right:5px}}
+@media(hover:none){.sp:hover{transform:none}.sp[aria-pressed=true]:hover{transform:translateY(-26px)}@media(max-width:760px){.sp[aria-pressed=true]:hover{transform:translateY(-16px)}}.t:hover .c{transform:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -222,7 +231,7 @@ const wide=b=>Math.round(Math.min(88,30+(b.pageCount||250)/24));
 let sets=[],at=0;
 /* Split the shelf into sets that each fit the screen */
 function split(){
-  const room=innerWidth>760?innerWidth-48:(innerWidth-32)/.8;let x=0;sets=[[]];
+  const room=innerWidth>760?innerWidth-48:(innerWidth-32)/(innerWidth>420?.8:.72);let x=0;sets=[[]];
   for(const b of shelfBooks()){const w=wide(b)+2;if(x+w>room&&sets.at(-1).length){sets.push([]);x=0}sets.at(-1).push(b);x+=w}
 }
 /* All time, this year, and a menu for every earlier year */
@@ -234,22 +243,31 @@ function drawTabs(){
   $('tabs').querySelectorAll('[data-year]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.year===year)));
   const m=$('old');if(m){const v=on?year:'';if(m.value!==v)m.value=v;m.parentNode.classList.toggle('on',on)}
 }
-/* Long titles make tall spines. Keep every spine under TALL by trimming its
+/* Long titles make tall spines. Keep every spine under tall() by trimming its
    cover strip first, then its lettering. */
-const TALL=296;
+const phone=()=>innerWidth<=760,small=()=>innerWidth<=420,tall=()=>small()?250:phone()?270:296;
 function trim(){
   const l=sets[at]||[];[...$('row').children].forEach((el,n)=>{
     const [i,sp]=el.children,w=wide(l[n]),c0=Math.min(100,Math.round(w*1.5));i.style.height=c0+'px';sp.style.fontSize=sp.dataset.z+'px';sp.style.maxHeight=sp.style.whiteSpace=sp.style.height='';
-    const k=el.offsetWidth/w||1;let over=el.offsetHeight/k-TALL;if(over<=0)return;
+    const k=el.offsetWidth/w||1;let over=el.offsetHeight/k-tall();if(over<=0)return;
     const c=Math.max(Math.min(c0,54),c0-over);i.style.height=c+'px';over-=c0-c;
     if(over>0){const room=sp.offsetHeight/k-over,z=Math.floor(sp.dataset.z*(room-18)/(sp.scrollHeight/k-18)*10)/10;sp.style.maxHeight=room+'px';sp.style.fontSize=Math.max(12,z)+'px';if(z<12){sp.style.whiteSpace='normal';sp.style.justifyContent='center';sp.style.height=room+'px'}}
   });
 }
-document.fonts?.addEventListener?.('loadingdone',trim);
+/* On a phone, step the type down until the featured book fits its fixed space */
+function fit(){
+  const s=$('stage'),st=s.style,set=(k,v)=>v?st.setProperty(k,v+'px'):st.removeProperty(k);
+  ['--rz','--hz','--sz'].forEach(k=>set(k));s.classList.toggle('bare',!s.querySelector('.rev'));
+  if(!phone())return;const room=parseFloat(getComputedStyle(s).minHeight)+.4;
+  for(const [k,v] of [['--rz',23],['--rz',22],['--hz',28],['--hz',26],['--rz',21],['--hz',24],['--sz',78],['--rz',20],['--hz',22],['--rz',19],['--sz',70],['--hz',20]]){if(s.getBoundingClientRect().height<=room)break;if(small()&&v<=28&&(k==='--rz'?v>=22:k==='--hz'?v>=28:v>=80))continue;set(k,v)}
+  /* Then give the review back any size that still fits */
+  for(const v of [24,23,22,21,20]){const was=parseFloat(st.getPropertyValue('--rz'))||(small()?22:24);if(v<=was)break;set('--rz',v);if(s.getBoundingClientRect().height<=room)break;set('--rz',was)}
+}
+document.fonts?.addEventListener?.('loadingdone',()=>{trim();fit()});
 function drawSet(i){
   at=Math.max(0,Math.min(i,sets.length-1));const l=sets[at],before=sets.slice(0,at).reduce((n,x)=>n+x.length,0),total=sets.reduce((n,x)=>n+x.length,0);
   $('row').innerHTML=l.map(b=>{
-    const n=b.id%6,w=wide(b),h=236+(b.id*37)%56,f=b.name.length>32?FONTS[n].replace(/\d+px/,'14px'):FONTS[n];
+    const n=b.id%6,w=wide(b),h=tall()-(phone()?58:60)+(b.id*37)%56,f=b.name.length>32?FONTS[n].replace(/\d+px/,'14px'):FONTS[n];
     return`<button class="sp" data-id="${b.id}" aria-label="${esc(b.name)}, ${b.rating??'not rated'}" aria-pressed="${b===sel}" style="width:${w}px;min-height:${h}px"><i style="height:${Math.min(100,Math.round(w*1.5))}px"></i><span data-z="${f.match(/(\d+)px/)[1]}" style="font:${f}">${esc(b.name)}</span><b>${b.rating??'\u2013'}</b></button>`}).join('');
   trim();
   $('place').textContent=sets.length>1?`${before+1}\u2013${before+l.length} of ${total}`:'';
@@ -313,7 +331,8 @@ async function pick(b,tile){
   steady(tile,()=>$('stage').innerHTML=`<a class="book" href="${esc(amazon(b))}" target="_blank" rel="noopener" aria-label="${esc(b.name)} on Amazon"><div>${b.cover?`<img src="${esc(big(b.cover))}" alt="Cover of ${esc(b.name)}">`:''}</div></a>
   <div class="txt"><div class="top"><h1><a href="${esc(amazon(b))}" target="_blank" rel="noopener">${esc(b.name)}</a></h1><p class="by">${esc(b.author)}<br>${b.dateRead?'Read '+when(b.dateRead):''} ${fmt(b)}</p></div><div class="bot">${b.review?`<p class="rev"><span>${esc(b.review)}</span></p>`:''}${admin?`<div class="own"><button class="btn" data-do="edit">Edit</button>${b.rating!=null?`<a class="btn" href="/compare?book=${b.id}">Match up</a>`:''}<button class="btn" data-do="delete">Delete</button></div>`:''}</div></div>
   <div class="score">${b.rating!=null?`<b style="${ring(b.rating)}"><i>${b.rating}</i></b>`:''}<span>${b.rank?`#${b.rank} of ${all.filter(x=>x.rating!=null).length}${inYear.length>1?`<br>#${inYear.indexOf(b)+1} in ${year}`:''}`:'Not rated'}</span></div>`);
-  const im=$('stage').querySelector('img');if(im){const back=()=>{if(im.getAttribute('src')!==b.cover)im.src=b.cover};im.onerror=back;im.onload=()=>{if(im.naturalWidth<50)back()}}
+  const im=$('stage').querySelector('img');if(im){const back=()=>{if(im.getAttribute('src')!==b.cover)im.src=b.cover};im.onerror=back;im.onload=()=>{if(im.naturalWidth<50)back();else fit()}}
+  steady(tile,fit);
   document.querySelectorAll('[data-id]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.id==b.id)));
 }
 function drawWall(){
@@ -335,7 +354,7 @@ for(const i of['q','so'])$(i).addEventListener('input',()=>{shown=36;drawWall()}
 $('prev').onclick=()=>drawSet(at-1);$('next').onclick=()=>drawSet(at+1);
 let tx=0;$('shelf').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
 $('shelf').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)drawSet(at+(d<0?1:-1))},{passive:true});
-let rw=innerWidth,rt;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{const b=sets[at]?.[0];split();drawSet(Math.max(0,sets.findIndex(x=>x.includes(b))))},150)});
+let rw=innerWidth,rt;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{const b=sets[at]?.[0];split();drawSet(Math.max(0,sets.findIndex(x=>x.includes(b))));fit()},150)});
 $('more').onclick=()=>{shown+=36;drawWall()};
 /* Footer: totals and the spread of ratings */
 let lastBook=null;
