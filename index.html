@@ -336,6 +336,26 @@ if(new URLSearchParams(location.search).has('admin')){
 /* The library as last saved in this tab. Cloudflare can serve the old copy for
    about a minute after a save, so admin pages prefer this one. */
 function recent(){try{const s=JSON.parse(sessionStorage.getItem('pt_library'));return s&&Date.now()-s.t<120000?s.books:null}catch(e){return null}}
+/* Approved review rewrites wait in review-updates.json. A review is replaced
+   only if it still reads exactly as it did when the rewrite was made. */
+const flat=t=>(t||'').split(/\s+/).join(' ').trim();
+let ups=[];
+const waiting=books=>ups.filter(u=>books.some(b=>b.id===u.id&&flat(b.review)===flat(u.was)));
+async function offer(){
+  try{const r=await fetch('/review-updates.json',{cache:'no-store'});if(!r.ok)return;ups=await r.json()}catch(e){return}
+  const n=waiting(lib).length;if(n)$('adm').insertAdjacentHTML('beforeend',`<button class="btn" data-do="reviews">Apply ${n} review update${n===1?'':'s'}</button>`);
+}
+async function applyReviews(btn){
+  btn.disabled=true;
+  try{
+    /* Start from the newest copy, so nothing saved elsewhere is overwritten */
+    let books=recent();if(!books){const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw new Error('The library could not be loaded. Nothing was changed.');books=(await r.json()).books||[]}
+    const now=new Map(waiting(books).map(u=>[u.id,u.now])),skip=ups.filter(u=>!now.has(u.id)&&!books.some(b=>b.id===u.id&&flat(b.review)===flat(u.now))).length;
+    if(!books.length||!now.size)throw new Error('There was nothing to update.');
+    await store(books.map(b=>now.has(b.id)?{...b,review:now.get(b.id)}:b));btn.remove();show();
+    alert(`${now.size} reviews updated.${skip?` ${skip} skipped because you had changed them.`:''} Visitors will see them within about a minute.`);
+  }catch(x){alert(x.message);btn.disabled=false}
+}
 async function store(next){
   let res;try{res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${key}`},body:JSON.stringify({books:next})})}catch(e){throw new Error('Could not reach the site. Nothing was saved.')}
   if(res.status===401){sessionStorage.removeItem('pt_admin_key');throw new Error('That admin key was not accepted. Copy anything you need, then reload to enter it again.')}
@@ -379,6 +399,7 @@ document.addEventListener('click',async e=>{
   const w=e.target.closest('[data-do]')?.dataset.do;if(!w)return;
   if(w==='add')openForm();
   else if(w==='edit')openForm(sel);
+  else if(w==='reviews')applyReviews(e.target.closest('button'));
   else if(w==='backup'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lib,null,2)],{type:'application/json'}));a.download=`pages-turned-backup-${new Date().toLocaleDateString('en-CA')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
   else if(w==='delete'&&confirm(`Delete ${sel.name}? This can't be undone.`)){try{await store(lib.filter(b=>b.id!==sel.id));show()}catch(x){alert(x.message)}}
 });
@@ -399,7 +420,7 @@ function show(id){
   try{
     lib=admin&&recent();
     if(!lib){const res=await fetch(API);if(!res.ok)throw 0;lib=(await res.json()).books||[]}
-    show();
+    show();if(admin)offer();
   }catch(e){lib=[];$('adm').innerHTML='';$('stage').innerHTML='<p>The library could not be loaded. Please try again in a minute.</p>'}
 })();
 </script>
